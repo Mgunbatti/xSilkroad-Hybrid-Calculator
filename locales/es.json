@@ -43,7 +43,7 @@
   "physicalSkill": "Habilidad física",
   "nukeTitle": "Nuke / Habilidad mágica",
   "target": "Objetivo",
-  "targetHelp": "Hay un ladrón Nv. 74 preseleccionado. Cambia estos valores para otro objetivo.",
+  "targetHelp": "Elige el monstruo arriba. Estos valores se añaden.",
   "compare": "Comparar STR puro / Tu build / INT puro",
   "compareNote": "Vista paralela opcional",
   "disclaimer": "El AP de la descripción del arma es estimado.",
@@ -94,7 +94,6 @@
   "comparisonHelp": "Introduce los valores del arma y del refuerzo para comparar otras builds.",
   "weaponAP": "Poder de ataque del arma",
   "tooltip": "(descripción)",
-  "targetSummary": "Objetivo Nv.{level}",
   "namesHelp": "Se usan nombres verificados del cliente o, si faltan, en inglés. Los nombres sin verificar muestran el código de base de datos. Pueden variar según la versión del cliente.",
   "unverified": "Nombre sin verificar: {code}",
   "englishName": "Nombre inglés",
@@ -157,5 +156,11 @@
   "averageHit": "{label} · golpe medio",
   "rangeNote": "Mínimo – máximo: {value}",
   "critAvgNote": "Media crítica: {value}",
-  "targetName": "Ladrón"
+  "targetName": "Ladrón",
+  "monster": "Monstruo objetivo",
+  "monsterCustom": "Otro objetivo: introducir valores",
+  "monsterUniques": "Únicos",
+  "monsterLevels": "Nv. {from}–{to}",
+  "monsterStats": "Def. física {pd} · Def. mágica {md} · Absorción {abs} %",
+  "monsterOption": "{name} · Nv. {level}"
 }

@@ -82,3 +82,12 @@ test('automatic attack power: plain weapon by level, matching the published Lv80
   assert.deepEqual([r.stats.HP,Math.round(r.physicalSkill.expected.normal),Math.round(r.physicalSkillImbue.expected.normal)],[hp,skill,withImbue]);
  }
 });
+test('monster database fills the target',()=>{
+ const M=require('../monster-data.js');
+ const all=[...M.field,...M.unique];
+ assert.equal(new Set(all.map(m=>m.name)).size,all.length);
+ for(const m of all)assert.ok(m.level>=1&&m.level<=80&&m.physicalDefense>0&&m.magicalDefense>0,m.name);
+ assert.deepEqual(M.get('Thief'),{name:'Thief',level:74,physicalDefense:667,magicalDefense:1067,physicalAbsorption:74,magicalAbsorption:74});
+ assert.deepEqual([M.forLevel(1).name,M.forLevel(20).name,M.forLevel(80).name],['Mangyang','Tiger','Thief']);
+ assert.equal(M.unique.length,4);
+});

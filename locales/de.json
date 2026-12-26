@@ -43,7 +43,7 @@
   "physicalSkill": "Physische Fertigkeit",
   "nukeTitle": "Nuke / Magische Fertigkeit",
   "target": "Ziel",
-  "targetHelp": "Ein Dieb der Stufe 74 ist voreingestellt. Ändere die Werte für ein anderes Ziel.",
+  "targetHelp": "Das Monster wählst du oben. Diese Werte kommen hinzu.",
   "compare": "Voll STR / Dein Build / Voll INT vergleichen",
   "compareNote": "Optionale Vergleichsansicht",
   "disclaimer": "AP aus dem Waffen-Tooltip ist geschätzt.",
@@ -94,7 +94,6 @@
   "comparisonHelp": "Gib Waffen-Tooltip- und Verstärkungswerte ein, um andere Builds zu vergleichen.",
   "weaponAP": "Angriffskraft der Waffe",
   "tooltip": "(Tooltip)",
-  "targetSummary": "Ziel Lv{level}",
   "namesHelp": "Fertigkeitsnamen stammen aus geprüften Clienttexten, sonst aus dem Englischen. Bei ungeprüften Namen erscheint der Datenbankcode. Namen können je nach Clientversion abweichen.",
   "unverified": "Ungeprüfter Name: {code}",
   "englishName": "Englischer Name",
@@ -157,5 +156,11 @@
   "averageHit": "{label} · Durchschnittstreffer",
   "rangeNote": "Niedrigster – höchster: {value}",
   "critAvgNote": "Krit-Durchschnitt: {value}",
-  "targetName": "Dieb"
+  "targetName": "Dieb",
+  "monster": "Zielmonster",
+  "monsterCustom": "Anderes Ziel: Werte eingeben",
+  "monsterUniques": "Unique-Monster",
+  "monsterLevels": "Lv {from}–{to}",
+  "monsterStats": "Phys. Vert. {pd} · Mag. Vert. {md} · Absorption {abs} %",
+  "monsterOption": "{name} · Lv {level}"
 }

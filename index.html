@@ -7,16 +7,17 @@
   <meta name="description" content="Compare Silkroad Chinese STR and INT builds, HP, MP, physical, critical and magical damage.">
   <title>xSilkroad Hybrid Calculator</title>
   <link rel="stylesheet" href="style.css">
-  <link rel="stylesheet" href="hybrid.css?v=20261227-1">
-  <script defer src="i18n-en.js?v=20261227-1"></script>
-  <script defer src="i18n.js?v=20261227-1"></script>
+  <link rel="stylesheet" href="hybrid.css?v=20261227-2">
+  <script defer src="i18n-en.js?v=20261227-2"></script>
+  <script defer src="i18n.js?v=20261227-2"></script>
   <script defer src="skill-names-data.js"></script>
   <script defer src="skill-names.js"></script>
-  <script defer src="engine.js?v=20261227-1"></script>
-  <script defer src="hybrid-engine.js?v=20261227-1"></script>
-  <script defer src="weapon-data.js?v=20261227-1"></script>
-  <script defer src="skill-catalog.js?v=20261227-1"></script>
-  <script defer src="hybrid-app.js?v=20261227-1"></script>
+  <script defer src="engine.js?v=20261227-2"></script>
+  <script defer src="hybrid-engine.js?v=20261227-2"></script>
+  <script defer src="weapon-data.js?v=20261227-2"></script>
+  <script defer src="monster-data.js?v=20261227-2"></script>
+  <script defer src="skill-catalog.js?v=20261227-2"></script>
+  <script defer src="hybrid-app.js?v=20261227-2"></script>
 </head>
 <body>
 <header>
@@ -70,6 +71,11 @@
             <div class="field"><label for="imbue-group" data-i18n="imbue">Imbue</label><select id="imbue-group"><option value="" data-i18n="manual">Manual values</option></select></div>
             <div class="fields skill-manual-fields" id="imbue-fields"></div>
           </div>
+        </div>
+        <div class="monster-picker">
+          <div class="field"><label for="monster" data-i18n="monster">Target monster</label><select id="monster"></select></div>
+          <p class="config-note" id="monster-stats"></p>
+          <div class="fields" id="monster-fields" hidden></div>
         </div>
         <details class="own-stats" id="own-stats">
           <summary><span data-i18n="ownStats">Enter your own attack power</span><span class="ap-badge" id="ap-badge"></span></summary>
@@ -221,7 +227,7 @@
           </section>
           <section class="config-section">
             <h3 data-i18n="target">Target</h3>
-            <p class="config-note" data-i18n="targetHelp">A Lv 74 thief is preselected. Change these values for another target.</p>
+            <p class="config-note" data-i18n="targetHelp">Pick the monster at the top of the page. These values are added to it.</p>
             <div class="fields" id="target-fields"></div>
           </section>
         </div>

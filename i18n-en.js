@@ -44,7 +44,7 @@
   "physicalSkill": "Physical Skill",
   "nukeTitle": "Nuke / Magical Skill",
   "target": "Target",
-  "targetHelp": "A Lv 74 thief is preselected. Change these values for another target.",
+  "targetHelp": "Pick the monster at the top of the page. These values are added to it.",
   "compare": "Compare Full STR / Your Build / Full INT",
   "compareNote": "Optional side-by-side view",
   "disclaimer": "Weapon tooltip AP is estimated.",
@@ -95,7 +95,6 @@
   "comparisonHelp": "Enter weapon tooltip and reinforcement values to compare other builds.",
   "weaponAP": "Weapon Attack Power",
   "tooltip": "(tooltip)",
-  "targetSummary": "Target Lv{level}",
   "namesHelp": "Skill names use verified client text where available, otherwise English. Unverified names show the database code. Names may differ by client version.",
   "unverified": "Unverified name: {code}",
   "englishName": "English name",
@@ -158,6 +157,12 @@
   "averageHit": "{label} · average hit",
   "rangeNote": "Lowest – highest: {value}",
   "critAvgNote": "Critical average: {value}",
-  "targetName": "Thief"
+  "targetName": "Thief",
+  "monster": "Target monster",
+  "monsterCustom": "Another target: enter its values",
+  "monsterUniques": "Uniques",
+  "monsterLevels": "Lv {from}–{to}",
+  "monsterStats": "Phy. defense {pd} · Mag. defense {md} · Absorption {abs}%",
+  "monsterOption": "{name} · Lv {level}"
 };
 if(typeof module==='object'&&module.exports)module.exports=messages;else root.SilkroadEnglish=messages;})(globalThis);

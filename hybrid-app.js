@@ -174,17 +174,42 @@ for (const [key] of [['physicalSkill'],['imbue'],['nuke']]) {
  for(const [fieldName,caption] of [['min','skillMin'],['max','skillMax'],['rate','skillRate']])
    field($(key+'-fields'),key+'-'+fieldName,caption,x[fieldName],0,'any');
 }
-// The Lv74 thief used in the published build comparison.
-const exampleTarget={level:74,defense:[667,1067],absorption:74};
+/* Target: a monster from the database, or the visitor's own values. */
+const M=globalThis.SilkroadMonsters,customTarget='custom';
+const monsterFields=['physicalDefense','magicalDefense','physicalAbsorption','magicalAbsorption'];
+let autoMonster=true;
+const monsterLabel=m=>t('monsterOption',{name:m.name==='Thief'?t('targetName'):m.name,level:fmt(m.level)});
+function fillMonsterList(){
+ const select=$('monster'),previous=select.value||M.forLevel(Number($('level').value)).name;
+ const group=(label,list)=>{
+  const g=document.createElement('optgroup');g.label=label;
+  g.append(...list.map(m=>option(m.name,monsterLabel(m))));return g;
+ };
+ const ranges=[];
+ for(let from=1;from<=71;from+=10)
+  ranges.push(group(t('monsterLevels',{from:fmt(from),to:fmt(from+9)}),M.field.filter(m=>m.level>=from&&m.level<from+10)));
+ select.replaceChildren(option(customTarget,t('monsterCustom')),group(t('monsterUniques'),M.unique),...ranges.reverse());
+ select.value=previous;
+}
+/* Copies the chosen monster into the target fields; custom values stay as they are. */
+function loadMonster(){
+ const m=M.get($('monster').value);
+ $('monster-fields').hidden=Boolean(m);
+ $('monster-stats').hidden=!m;
+ if(!m)return;
+ $('targetLevel').value=String(m.level);
+ for(const k of monsterFields)$(k).value=String(m[k]);
+ $('monster-stats').textContent=t('monsterStats',{pd:fmt(m.physicalDefense),md:fmt(m.magicalDefense),abs:fmt(m.physicalAbsorption)});
+}
+field($('monster-fields'),'targetLevel','targetLevel',1,1,'1');
+for(const key of monsterFields)field($('monster-fields'),key,key,0);
+fillMonsterList();loadMonster();
 for(const [key,label,value] of [
- ['targetLevel','targetLevel',exampleTarget.level],
- ['physicalDefense','physicalDefense',exampleTarget.defense[0]],['magicalDefense','magicalDefense',exampleTarget.defense[1]],
- ['physicalAbsorption','physicalAbsorption',exampleTarget.absorption],['magicalAbsorption','magicalAbsorption',exampleTarget.absorption],
  ['physicalBonus','physicalBonus',0],['magicalBonus','magicalBonus',0],
  ['attackRate','attackRateField',100],['targetParry','targetParryField',100],
  ['critRate','critRateField',0],['targetCritResist','targetCritResistField',0],
  ['targetBlockRate','targetBlockRateField',0],['blockIgnore','blockIgnoreField',0]
-]) field($('target-fields'),key,label,value,key==='targetLevel'||key==='targetParry'?1:0,key==='targetLevel'?'1':'any');
+]) field($('target-fields'),key,label,value,key==='targetParry'?1:0);
 for(const [key,label] of [
  ['physical','physicalMastery'],['imbue','imbueMastery'],['nuke','nukeMastery']
 ]) field($('mastery-fields'),'mastery-'+key,label,Number($('level').value),0,'1');
@@ -428,15 +453,12 @@ function rawStats(s){
  H.verify(s);
  renderStats(H.stats(s));
 }
-function isExampleTarget(){
- return ['targetLevel','physicalDefense','magicalDefense','physicalAbsorption','magicalAbsorption'].every(id=>$(id).value===initialValues[id]);
-}
 function refreshWeapon(){
  const key=$('weapon').value;
- $('setup-label').textContent=weaponNames[key]+' · '+(isExampleTarget()?t('targetName')+' · ':'')+t('targetSummary',{level:fmt($('targetLevel').value)});
+ $('setup-label').textContent=weaponNames[key]+' · '+monsterLabel(M.get($('monster').value)||{name:t('target'),level:$('targetLevel').value});
 }
 function update(){
- clearTimeout(timer);syncPoints();refreshWeapon();refreshSkillSelectors();refreshPassiveBadges();
+ clearTimeout(timer);syncPoints();loadMonster();refreshWeapon();refreshSkillSelectors();refreshPassiveBadges();
  for(const k of ['physical','imbue','nuke'])$('mastery-'+k).max=$('level').value;
  $('character-ap-heading').textContent=t($('apMode').value==='tooltip'?'weaponAP':'characterAP');
  $('ap-source-note').textContent=t($('apMode').value==='tooltip'?'tooltip':'cScreen');
@@ -489,10 +511,13 @@ $('hybrid-form').addEventListener('input',e=>{
     const control=$('mastery-'+k),mastery=Number(control.value);
     if(mastery===previousLevel||mastery>currentLevel)control.value=e.target.value;
    }
+   // Until a monster is picked by hand, the suggested one follows the character level.
+   if(autoMonster)$('monster').value=M.forLevel(currentLevel).name;
    previousLevel=currentLevel;
   }
   syncPoints(true);
  }
+ if(e.target.id==='monster'){autoMonster=false;loadMonster();}
  if(e.target.id==='weapon' && $('weapon').value!==previousWeapon)selectWeapon($('weapon').value);
  if(e.target.id==='skillProfile'){switchSkillProfile();return;}
  for(const k of Object.keys(kindFor)){
@@ -518,7 +543,7 @@ $('reset').addEventListener('click',()=>{
   const el=$(id);
   if(el.type==='checkbox')el.checked=value;else el.value=value;
  }
- previousWeapon='bow';previousMode='auto';
+ previousWeapon='bow';previousMode='auto';autoMonster=true;
  previousUsable=usable();previousLevel=Number($('level').value);
  for(const k of Object.keys(autoSeries))autoSeries[k]=true;
  applyStarterSkills=true;
@@ -526,6 +551,6 @@ $('reset').addEventListener('click',()=>{
  $('strPoints').max=String(usable());$('strPoints').value=initialValues.strPoints;
  syncPoints();switchSkillProfile();
 });
-globalThis.addEventListener('languagechange',()=>update());
+globalThis.addEventListener('languagechange',()=>{fillMonsterList();update();});
 I.init();
 syncPoints();update();

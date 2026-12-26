@@ -43,7 +43,7 @@
   "physicalSkill": "Compétence physique",
   "nukeTitle": "Nuke / Compétence magique",
   "target": "Cible",
-  "targetHelp": "Un voleur Niv. 74 est présélectionné. Modifiez ces valeurs pour une autre cible.",
+  "targetHelp": "Choisissez le monstre en haut de la page. Ces valeurs s’y ajoutent.",
   "compare": "Comparer tout STR / Votre build / Tout INT",
   "compareNote": "Vue côte à côte facultative",
   "disclaimer": "L’AP de l’infobulle d’arme est estimée.",
@@ -94,7 +94,6 @@
   "comparisonHelp": "Saisissez les valeurs d’arme et de renforcement pour comparer d’autres builds.",
   "weaponAP": "Puissance d’attaque de l’arme",
   "tooltip": "(infobulle)",
-  "targetSummary": "Cible niv.{level}",
   "namesHelp": "Les noms proviennent de textes client vérifiés, sinon de l’anglais. Les noms non vérifiés affichent le code de la base. Ils peuvent varier selon la version du client.",
   "unverified": "Nom non vérifié : {code}",
   "englishName": "Nom anglais",
@@ -157,5 +156,11 @@
   "averageHit": "{label} · coup moyen",
   "rangeNote": "Minimum – maximum : {value}",
   "critAvgNote": "Moyenne critique : {value}",
-  "targetName": "Voleur"
+  "targetName": "Voleur",
+  "monster": "Monstre ciblé",
+  "monsterCustom": "Autre cible : saisir ses valeurs",
+  "monsterUniques": "Uniques",
+  "monsterLevels": "Niv. {from}–{to}",
+  "monsterStats": "Déf. physique {pd} · Déf. magique {md} · Absorption {abs} %",
+  "monsterOption": "{name} · Niv. {level}"
 }

@@ -43,7 +43,7 @@
   "physicalSkill": "Fiziksel skill",
   "nukeTitle": "Nuke / Büyüsel skill",
   "target": "Hedef",
-  "targetHelp": "Sv 74 hırsız hazır seçili. Başka bir hedef için bu değerleri değiştir.",
+  "targetHelp": "Mobu sayfanın üstünden seç. Bu değerler ona eklenir.",
   "compare": "Tam STR / Buildin / Tam INT karşılaştır",
   "compareNote": "İsteğe bağlı yan yana görünüm",
   "disclaimer": "Silah bilgisinden hesaplanan AP tahminidir.",
@@ -94,7 +94,6 @@
   "comparisonHelp": "Diğer buildleri karşılaştırmak için silah bilgisi ve güçlendirme değerlerini gir.",
   "weaponAP": "Silah saldırı gücü",
   "tooltip": "(silah bilgisi)",
-  "targetSummary": "Hedef Sv{level}",
   "namesHelp": "Skill adlarında doğrulanmış istemci metni, yoksa İngilizce kullanılır. Doğrulanamayan adlarda DB kodu gösterilir. Adlar istemci sürümüne göre değişebilir.",
   "unverified": "Doğrulanmamış ad: {code}",
   "englishName": "İngilizce ad",
@@ -157,5 +156,11 @@
   "averageHit": "{label} · ortalama vuruş",
   "rangeNote": "En düşük – en yüksek: {value}",
   "critAvgNote": "Kritik ortalaması: {value}",
-  "targetName": "Hırsız"
+  "targetName": "Hırsız",
+  "monster": "Hedef mob",
+  "monsterCustom": "Başka hedef: değerleri elle gir",
+  "monsterUniques": "Uniqueler",
+  "monsterLevels": "Sv {from}–{to}",
+  "monsterStats": "Fiziksel savunma {pd} · Büyü savunması {md} · Emilim %{abs}",
+  "monsterOption": "{name} · Sv {level}"
 }

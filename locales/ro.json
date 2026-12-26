@@ -43,7 +43,7 @@
   "physicalSkill": "Abilitate fizică",
   "nukeTitle": "Nuke / Abilitate magică",
   "target": "Țintă",
-  "targetHelp": "Un hoț Nv. 74 este preselectat. Schimbă valorile pentru altă țintă.",
+  "targetHelp": "Alege monstrul din partea de sus. Aceste valori se adaugă.",
   "compare": "Compară STR complet / Buildul tău / INT complet",
   "compareNote": "Vizualizare comparativă opțională",
   "disclaimer": "AP din descrierea armei este estimat.",
@@ -94,7 +94,6 @@
   "comparisonHelp": "Introdu valorile armei și întăririi pentru a compara alte builduri.",
   "weaponAP": "Puterea de atac a armei",
   "tooltip": "(descriere)",
-  "targetSummary": "Țintă nv.{level}",
   "namesHelp": "Numele provin din texte client verificate, altfel din engleză. Numele neverificate afișează codul bazei de date. Pot varia după versiunea clientului.",
   "unverified": "Nume neverificat: {code}",
   "englishName": "Nume în engleză",
@@ -157,5 +156,11 @@
   "averageHit": "{label} · lovitură medie",
   "rangeNote": "Minim – maxim: {value}",
   "critAvgNote": "Medie critică: {value}",
-  "targetName": "Hoț"
+  "targetName": "Hoț",
+  "monster": "Monstrul țintă",
+  "monsterCustom": "Altă țintă: introdu valorile",
+  "monsterUniques": "Unici",
+  "monsterLevels": "Nv. {from}–{to}",
+  "monsterStats": "Apărare fizică {pd} · Apărare magică {md} · Absorbție {abs}%",
+  "monsterOption": "{name} · nv. {level}"
 }

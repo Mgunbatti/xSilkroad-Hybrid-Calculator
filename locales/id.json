@@ -43,7 +43,7 @@
   "physicalSkill": "Skill fisik",
   "nukeTitle": "Nuke / Skill sihir",
   "target": "Target",
-  "targetHelp": "Pencuri Lv 74 sudah dipilih. Ubah nilai ini untuk target lain.",
+  "targetHelp": "Pilih monster di bagian atas. Nilai ini ditambahkan.",
   "compare": "Bandingkan STR penuh / Buildmu / INT penuh",
   "compareNote": "Tampilan berdampingan opsional",
   "disclaimer": "AP tooltip senjata adalah perkiraan.",
@@ -94,7 +94,6 @@
   "comparisonHelp": "Masukkan nilai tooltip senjata dan penguatan untuk membandingkan build lain.",
   "weaponAP": "Daya serang senjata",
   "tooltip": "(tooltip)",
-  "targetSummary": "Target Lv{level}",
   "namesHelp": "Nama skill memakai teks client terverifikasi, atau bahasa Inggris jika tidak tersedia. Nama belum terverifikasi menampilkan kode basis data. Nama dapat berbeda menurut versi client.",
   "unverified": "Nama belum terverifikasi: {code}",
   "englishName": "Nama bahasa Inggris",
@@ -157,5 +156,11 @@
   "averageHit": "{label} · rata-rata pukulan",
   "rangeNote": "Terendah – tertinggi: {value}",
   "critAvgNote": "Rata-rata critical: {value}",
-  "targetName": "Pencuri"
+  "targetName": "Pencuri",
+  "monster": "Monster target",
+  "monsterCustom": "Target lain: masukkan nilainya",
+  "monsterUniques": "Unique",
+  "monsterLevels": "Lv {from}–{to}",
+  "monsterStats": "Pertahanan fisik {pd} · Pertahanan sihir {md} · Penyerapan {abs}%",
+  "monsterOption": "{name} · Lv {level}"
 }

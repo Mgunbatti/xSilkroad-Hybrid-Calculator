@@ -43,7 +43,7 @@
   "physicalSkill": "Umiejętność fizyczna",
   "nukeTitle": "Nuke / Umiejętność magiczna",
   "target": "Cel",
-  "targetHelp": "Domyślnie wybrany jest złodziej na poz. 74. Zmień te wartości dla innego celu.",
+  "targetHelp": "Potwora wybierasz na górze strony. Te wartości są dodawane.",
   "compare": "Porównaj pełne STR / Twój build / Pełne INT",
   "compareNote": "Opcjonalny widok obok siebie",
   "disclaimer": "AP z opisu broni jest szacowane.",
@@ -94,7 +94,6 @@
   "comparisonHelp": "Wpisz wartości opisu broni i wzmocnienia, aby porównać inne buildy.",
   "weaponAP": "Siła ataku broni",
   "tooltip": "(opis broni)",
-  "targetSummary": "Cel poz.{level}",
   "namesHelp": "Nazwy pochodzą ze zweryfikowanych tekstów klienta, a w razie braku z angielskiego. Niezweryfikowane nazwy pokazują kod bazy. Nazwy mogą się różnić zależnie od wersji klienta.",
   "unverified": "Niezweryfikowana nazwa: {code}",
   "englishName": "Nazwa angielska",
@@ -157,5 +156,11 @@
   "averageHit": "{label} · średni cios",
   "rangeNote": "Najniższy – najwyższy: {value}",
   "critAvgNote": "Średni krytyk: {value}",
-  "targetName": "Złodziej"
+  "targetName": "Złodziej",
+  "monster": "Atakowany potwór",
+  "monsterCustom": "Inny cel: wpisz wartości",
+  "monsterUniques": "Unikaty",
+  "monsterLevels": "Poz. {from}–{to}",
+  "monsterStats": "Obrona fiz. {pd} · Obrona mag. {md} · Absorpcja {abs}%",
+  "monsterOption": "{name} · poz. {level}"
 }

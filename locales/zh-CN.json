@@ -43,7 +43,7 @@
   "physicalSkill": "物理技能",
   "nukeTitle": "Nuke / 魔法技能",
   "target": "目标",
-  "targetHelp": "已预选等级 74 的盗贼。如需其他目标，请修改这些数值。",
+  "targetHelp": "在页面上方选择怪物，这些数值会叠加。",
   "compare": "比较全 STR / 我的配点 / 全 INT",
   "compareNote": "可选并排视图",
   "disclaimer": "武器提示 AP 为估算值。",
@@ -94,7 +94,6 @@
   "comparisonHelp": "请输入武器提示和强化数值以比较其他配点。",
   "weaponAP": "武器攻击力",
   "tooltip": "(武器提示)",
-  "targetSummary": "目标等级 {level}",
   "namesHelp": "技能名称使用已核对的客户端文本，缺失时使用英语。未核实的名称显示数据库代码。名称可能因客户端版本而异。",
   "unverified": "未核实名称：{code}",
   "englishName": "英文名称",
@@ -157,5 +156,11 @@
   "averageHit": "{label} · 平均伤害",
   "rangeNote": "最低 – 最高：{value}",
   "critAvgNote": "暴击平均：{value}",
-  "targetName": "盗贼"
+  "targetName": "盗贼",
+  "monster": "目标怪物",
+  "monsterCustom": "其他目标：手动输入数值",
+  "monsterUniques": "特殊怪物",
+  "monsterLevels": "等级 {from}–{to}",
+  "monsterStats": "物理防御 {pd} · 魔法防御 {md} · 吸收 {abs}%",
+  "monsterOption": "{name} · 等级 {level}"
 }

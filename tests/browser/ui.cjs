@@ -31,8 +31,8 @@ test('browser: five results, preserved manual inputs, mastery errors, reset and 
   page.on('pageerror',e=>errors.push(e.message));
   await page.goto(fixture.url);
   // First screen: only the main choices and one headline; everything else starts closed.
-  for(const id of ['level','weapon','strPoints','physicalSkill-group','imbue-group','headline'])assert.equal(await page.locator('#'+id).isVisible(),true,id);
-  for(const id of ['physicalMin','bonusSTR','nuke-group','quick-results','comparison'])assert.equal(await page.locator('#'+id).isVisible(),false,id);
+  for(const id of ['level','weapon','strPoints','physicalSkill-group','imbue-group','monster','headline'])assert.equal(await page.locator('#'+id).isVisible(),true,id);
+  for(const id of ['physicalMin','physicalDefense','bonusSTR','nuke-group','quick-results','comparison'])assert.equal(await page.locator('#'+id).isVisible(),false,id);
   await page.waitForFunction(()=>document.querySelector('#physicalSkill-group')?.value==='SKILL_CH_BOW_POWER_C' && document.querySelector('#imbue-group')?.value==='SKILL_CH_FIRE_GIGONGTA_D');
   await page.locator('#customize').evaluate(e=>e.open=true);
   for(const id of ['own-stats','all-damage'])await page.locator('#'+id).evaluate(e=>e.open=true);
@@ -65,6 +65,21 @@ test('browser: five results, preserved manual inputs, mastery errors, reset and 
   await page.waitForFunction(()=>document.querySelector('#ap-note').textContent.includes('Lv 38'));
   await page.locator('#level').fill('80');
   await page.waitForFunction(()=>document.querySelector('#physicalMin').value==='1840');
+  // The target is picked by name: its defense is filled in, and it follows the level until then.
+  const target=()=>page.evaluate(()=>['targetLevel','physicalDefense','magicalDefense','physicalAbsorption','magicalAbsorption'].map(id=>Number(document.getElementById(id).value)));
+  assert.equal(await page.locator('#monster').inputValue(),'Thief');
+  assert.deepEqual(await target(),[74,667,1067,74,74]);
+  await page.locator('#level').fill('20');
+  await page.waitForFunction(()=>document.querySelector('#targetLevel').value==='14');
+  assert.equal(await page.locator('#monster').inputValue(),'Tiger');
+  await page.locator('#monster').selectOption('Lord Yarkan');
+  await page.waitForFunction(()=>document.querySelector('#targetLevel').value==='80');
+  assert.match(await page.locator('#monster-stats').innerText(),/559.*1,047.*80%/);
+  await page.locator('#level').fill('80');
+  await page.waitForFunction(()=>document.querySelector('#physicalMin').value==='1840');
+  assert.deepEqual(await target(),[80,559,1047,80,80]);
+  await page.locator('#monster').selectOption('custom');
+  assert.equal(await page.locator('#physicalDefense').isVisible(),true);
   for(const [id,v] of Object.entries({targetLevel:1,physicalDefense:7,magicalDefense:10,physicalAbsorption:1,magicalAbsorption:1}))await page.locator('#'+id).fill(String(v));
   // The recorded Lv100 example, entered as C-screen values, still gives the same results.
   for(const [id,v] of Object.entries({level:100,bonusSTR:26,bonusINT:56,physicalMin:3012,physicalMax:3012,magicalMin:2638,magicalMax:2638}))await page.locator('#'+id).fill(String(v));

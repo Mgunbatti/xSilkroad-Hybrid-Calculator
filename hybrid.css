@@ -255,3 +255,7 @@ header{padding:16px 5%}
 .controls-panel .skill-pickers{grid-template-columns:1fr}
 .results-panel .results-header{align-items:center;margin-bottom:14px}
 .results-panel .section-heading{margin-bottom:0}
+.monster-picker{margin-top:16px}
+.monster-picker .config-note{margin:6px 0 0;font-size:12px}
+.monster-picker .fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:12px}
+.monster-picker [hidden]{display:none}

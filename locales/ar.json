@@ -43,7 +43,7 @@
   "physicalSkill": "مهارة جسدية",
   "nukeTitle": "Nuke / مهارة سحرية",
   "target": "الهدف",
-  "targetHelp": "تم اختيار لص بمستوى 74 مسبقًا. غيّر هذه القيم لهدف آخر.",
+  "targetHelp": "اختر الوحش أعلاه. هذه القيم تضاف إليه.",
   "compare": "قارن STR كامل / بناؤك / INT كامل",
   "compareNote": "عرض اختياري جنبًا إلى جنب",
   "disclaimer": "قوة الهجوم من وصف السلاح تقديرية.",
@@ -94,7 +94,6 @@
   "comparisonHelp": "أدخل قيم وصف السلاح والتعزيز لمقارنة التوزيعات الأخرى.",
   "weaponAP": "قوة هجوم السلاح",
   "tooltip": "(وصف السلاح)",
-  "targetSummary": "الهدف مستوى {level}",
   "namesHelp": "تُستخدم أسماء المهارات المؤكدة من نصوص العميل، وإلا فالإنجليزية. تظهر رموز قاعدة البيانات للأسماء غير المؤكدة. قد تختلف الأسماء حسب إصدار العميل.",
   "unverified": "اسم غير مؤكد: {code}",
   "englishName": "اسم إنجليزي",
@@ -157,5 +156,11 @@
   "averageHit": "{label} · متوسط الضربة",
   "rangeNote": "الأدنى – الأعلى: {value}",
   "critAvgNote": "متوسط الضربة الحرجة: {value}",
-  "targetName": "لص"
+  "targetName": "لص",
+  "monster": "الوحش المستهدف",
+  "monsterCustom": "هدف آخر: أدخل القيم",
+  "monsterUniques": "الوحوش الفريدة",
+  "monsterLevels": "مستوى {from}–{to}",
+  "monsterStats": "دفاع جسدي {pd} · دفاع سحري {md} · امتصاص {abs}%",
+  "monsterOption": "{name} · مستوى {level}"
 }

@@ -43,7 +43,7 @@
   "physicalSkill": "물리 스킬",
   "nukeTitle": "누크 / 마법 스킬",
   "target": "대상",
-  "targetHelp": "레벨 74 도적이 기본으로 선택되어 있습니다. 다른 대상은 값을 바꾸세요.",
+  "targetHelp": "몬스터는 위에서 선택하세요. 이 값은 추가로 적용됩니다.",
   "compare": "올 STR / 내 빌드 / 올 INT 비교",
   "compareNote": "나란히 비교 (선택)",
   "disclaimer": "무기 툴팁 AP는 추정값입니다.",
@@ -94,7 +94,6 @@
   "comparisonHelp": "다른 빌드와 비교하려면 무기 툴팁과 강화 값을 입력하세요.",
   "weaponAP": "무기 공격력",
   "tooltip": "(툴팁)",
-  "targetSummary": "대상 레벨 {level}",
   "namesHelp": "스킬 이름은 확인된 클라이언트 문구를 사용하며, 없으면 영어를 사용합니다. 미확인 이름은 DB 코드로 표시됩니다. 클라이언트 버전에 따라 이름이 다를 수 있습니다.",
   "unverified": "미확인 이름: {code}",
   "englishName": "영어 이름",
@@ -157,5 +156,11 @@
   "averageHit": "{label} · 평균 피해",
   "rangeNote": "최소 – 최대: {value}",
   "critAvgNote": "치명타 평균: {value}",
-  "targetName": "도적"
+  "targetName": "도적",
+  "monster": "대상 몬스터",
+  "monsterCustom": "다른 대상: 직접 입력",
+  "monsterUniques": "유니크",
+  "monsterLevels": "레벨 {from}–{to}",
+  "monsterStats": "물리 방어 {pd} · 마법 방어 {md} · 흡수 {abs}%",
+  "monsterOption": "{name} · 레벨 {level}"
 }

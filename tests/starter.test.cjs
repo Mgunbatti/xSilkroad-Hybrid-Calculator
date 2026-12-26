@@ -50,8 +50,44 @@ test('damage cards are ordered in adjacent comparison pairs',()=>{
  assert.match(css,/\.quick-results\{grid-template-columns:repeat\(2,minmax\(0,1fr\)\)/);
  assert.match(html,/<option value="bow" selected[^>]*>/);
  assert.match(html,/<option value="vsro" selected[^>]*>/);
- assert.match(html,/id="strPoints"[^>]*value="297"/);
- assert.match(html,/id="bonusSTR"[^>]*value="26"/);
- assert.match(html,/id="bonusINT"[^>]*value="56"/);
+ assert.match(html,/id="strPoints"[^>]*value="237"/);
+ assert.match(html,/id="bonusSTR"[^>]*value="0"/);
+ assert.match(html,/id="bonusINT"[^>]*value="0"/);
  assert.match(app,/starterSeries=\{/);
+});
+
+test('automatic attack power: plain weapon by level, matching the published Lv80 bow example',()=>{
+ const W=require('../weapon-data.js');
+ for(const type of ['sword','blade','spear','glaive','bow']){
+  assert.equal(W.rows[type].length,24);
+  assert.equal(W.best(type,1).requiredLevel,1);
+  assert.equal(W.best(type,71).requiredLevel,68);
+  assert.equal(W.best(type,120).requiredLevel,W.maxLevel);
+ }
+ assert.equal(W.best('bow',0),null);
+ const {requiredLevel,code,...bow}=W.best('bow',80);
+ assert.equal(code,'ITEM_CH_BOW_08_C');
+ // Lv74 target, no blue stats, average skill + fire imbue.
+ for(const [str,hp,skill,withImbue] of [[237,16060,4573,5842],[211,14817,4185,5883],[158,12284,3446,6144],[119,10420,2946,6486],[0,4732,1652,8313]]){
+  const s=H.defaults();
+  Object.assign(s,{level:80,maxLevelReached:80,unspentPoints:0,allocatedSTR:str,bonusSTR:0,bonusINT:0});
+  Object.assign(s.weapon,{key:'bow',apMode:'tooltip'},bow);
+  s.masteries={physical:80,imbue:80,nuke:80};s.imbue.mode='secondary';
+  for(const [k,group] of [['physicalSkill','SKILL_CH_BOW_POWER_C'],['imbue','SKILL_CH_FIRE_GIGONGTA_D']]){
+   const c=C.select(data,group,80);
+   Object.assign(s[k],{enabled:true,min:c.powerMin,max:c.powerMax,rate:c.primaryDamagePercent,secondaryPercent:c.secondaryPercent});
+  }
+  Object.assign(s.target,{level:74,physicalDefense:667,magicalDefense:1067,physicalAbsorption:74,magicalAbsorption:74});
+  const r=H.calculate(s);
+  assert.deepEqual([r.stats.HP,Math.round(r.physicalSkill.expected.normal),Math.round(r.physicalSkillImbue.expected.normal)],[hp,skill,withImbue]);
+ }
+});
+test('monster database fills the target',()=>{
+ const M=require('../monster-data.js');
+ const all=[...M.field,...M.unique];
+ assert.equal(new Set(all.map(m=>m.name)).size,all.length);
+ for(const m of all)assert.ok(m.level>=1&&m.level<=80&&m.physicalDefense>0&&m.magicalDefense>0,m.name);
+ assert.deepEqual(M.get('Thief'),{name:'Thief',level:74,physicalDefense:667,magicalDefense:1067,physicalAbsorption:74,magicalAbsorption:74});
+ assert.deepEqual([M.forLevel(1).name,M.forLevel(20).name,M.forLevel(80).name],['Mangyang','Tiger','Thief']);
+ assert.equal(M.unique.length,4);
 });

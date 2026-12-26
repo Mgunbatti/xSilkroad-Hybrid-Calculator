@@ -65,3 +65,12 @@ Three values in each array exceed the corresponding theoretical maximum by 1 or 
 For Set 1/A the user notes the pre-integer result is approximately **2757.64**. Rounding that final value would give 2758, but the documented core conversion truncates to 2757. Rounded displayed AP hiding a fractional underlying AP is another plausible explanation. Neither explanation has been independently established; no global change from truncation to rounding is made. Native float/x87 details and unrecorded inputs remain possible causes.
 
 Validation includes 32 deterministic unit/regression tests and a real Chrome browser test covering the five results, empty defaults, mastery bounds, weapon-switch data preservation, reset, and a 390px mobile viewport. Physical skill/nuke and secondary mode are formula regressions, not additional live-game validations.
+
+## vSRO 1.188 Parity Audit & Fixes (2026-12-26)
+
+Audited against `ESTEL_VSRO188` (`dbo._RefSkill`, `dbo._RefMagicOpt`), vSRO 1.188 `SR_GameServer.exe` disassembly (`0040e450`, `0040e830`, `0058e5f0`, `004e4d90`, `004ebe30`), and OpenVSRO (`Formulae.cpp`, `GObjPC.cpp`, `GParamKeeper.cpp`, `GItemEquip.cpp`):
+
+- Verified all 2,023 rows across 125 groups in `data/chinese-skills-vsro.json` against `ESTEL_VSRO188` (0 missing, 0 mismatches), enriched with `downAttackPercent` (`da`), `critFlat`/`critPercent` (`cr`), `multiShot` (`mc`), and `Basic_ChainCode` step order.
+- Added `data/chinese-passives-buffs-vsro.json` directly from `ESTEL_VSRO188` `Service=1` rows.
+- Fixed tooltip-mode physical mastery omission, 34 multi-hit chain skill dropdown duplication & single-hit truncation, secondary imbue default (`secondaryMastery`), 5% low-damage floor (`LowDamageFloat`/`LowDamageInt`), Devil Spirit `hpna`/`mpna` flat-HP exclusion, level-down `maxLevelReached` stat retention, and added passives/buffs, Snow Shield EHP, Berserk/Hwan, Down Attack, Crit/Block chance & deterministic expected average.
+

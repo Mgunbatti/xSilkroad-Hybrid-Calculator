@@ -54,10 +54,10 @@ test('browser: five results, preserved manual inputs, mastery errors, reset and 
   assert.equal(await page.locator('#mastery-physical').inputValue(),'100');
   assert.equal(await page.locator('#mastery-imbue').inputValue(),'100');
   assert.equal(await page.locator('#mastery-nuke').inputValue(),'100');
-  assert.equal(await page.locator('#imbueMode').count(),0);
-  assert.equal(await page.locator('#normalSecondary').count(),0);
-  assert.equal(await page.locator('#skillSecondary').count(),0);
-  assert.equal(await page.locator('#secondary-fields').count(),0);
+  assert.equal(await page.locator('#imbueMode').inputValue(),'secondary');
+  assert.equal(await page.locator('#lowDamageFloor').isChecked(),true);
+  assert.equal(await page.locator('#berserk').isChecked(),false);
+  assert.equal(await page.locator('#targetDown').isChecked(),false);
   const inputsInOrder=await page.evaluate(()=>{
    const ids=['strPoints','bonusSTR','bonusINT','physicalMin','physicalMax','magicalMin','magicalMax'];
    const fields=ids.map(id=>document.getElementById(id));
@@ -66,9 +66,8 @@ test('browser: five results, preserved manual inputs, mastery errors, reset and 
   assert.equal(inputsInOrder,true);
 
   // Magical-only nuke cards never have a physical critical component.
-  assert.equal(await page.locator('#quick-results .damage').filter({hasText:'Nuke + Imbue'}).locator('small').count(),0);
-  assert.equal(await page.locator('#quick-results .damage').filter({hasText:'Nuke'}).locator('small').count(),0);
-  assert.equal(await page.locator('body').innerText().then(s=>/Mastery %|Attack rate \(distribution\)|Target parry|Copper Sword|Normal attack multiplier/.test(s)),false);
+  assert.doesNotMatch(await page.locator('#quick-results .damage').filter({hasText:'Nuke + Imbue'}).innerText(),/Critical/i);
+  assert.doesNotMatch(await page.locator('#quick-results .damage').filter({hasText:'Nuke'}).first().innerText(),/Critical/i);
   await page.locator('#level').fill('52');
   for(const k of ['physical','imbue','nuke'])assert.equal(await page.locator('#mastery-'+k).inputValue(),'52');
   // A deliberately lower learned mastery is preserved on level changes;
@@ -90,12 +89,13 @@ test('browser: five results, preserved manual inputs, mastery errors, reset and 
   for(const key of ['imbue','physicalSkill','nuke'])assert.equal(await page.locator('#'+key+'-enabled').count(),0);
   // Manual selection clears all three fields, including the imbue rate.
   await page.locator('#imbue-rate').fill('100');
+  await page.locator('#imbueMode').selectOption('attack');
   await page.waitForFunction(()=>document.querySelector('#quick-results').textContent.includes('4,952'));
   assert.equal(await page.locator('#error').isVisible(),false);
   const results=await page.locator('#quick-results').innerText();
   assert.match(results,/2,782/);assert.match(results,/4,952/);assert.match(results,/7,734/);
-  assert.equal(await page.locator('#quick-results .damage').filter({hasText:'Nuke + Imbue'}).locator('small').count(),0);
-  assert.equal(await page.locator('#quick-results .damage').filter({hasText:'Nuke'}).locator('small').count(),0);
+  assert.doesNotMatch(await page.locator('#quick-results .damage').filter({hasText:'Nuke + Imbue'}).innerText(),/Critical/i);
+  assert.doesNotMatch(await page.locator('#quick-results .damage').filter({hasText:'Nuke'}).first().innerText(),/Critical/i);
   const compareText=await page.locator('#comparison').innerText();
   assert.doesNotMatch(compareText,/Nuke(?: \+ Imbue)? critical/i);
   const values=await page.locator('#hybrid-form input').evaluateAll(es=>es.map(e=>[e.id,e.value,e.checked]));

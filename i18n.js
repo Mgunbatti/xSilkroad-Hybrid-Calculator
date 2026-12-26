@@ -45,7 +45,7 @@
   let saved='en';try{saved=localStorage.getItem('xsilkroad.locale')||'en';}catch(_){}
   apply();return setLocale(saved,{persist:false});
  }
- const fieldAliases={Level:'level','Unspent points':'unspentPoints','Allocated STR points':'allocatedSTR','Devil HP/MP rate':'devilRate','physical mastery level':'physicalMastery','imbue mastery level':'imbueMastery','nuke mastery level':'nukeMastery','physical damage bonus':'physicalBonus','magical damage bonus':'magicalBonus'};
+ const fieldAliases={Level:'level','Unspent points':'unspentPoints','Allocated STR points':'allocatedSTR','Devil HP/MP rate':'devilRate','physical mastery level':'physicalMastery','imbue mastery level':'imbueMastery','nuke mastery level':'nukeMastery','physical damage bonus':'physicalBonus','magical damage bonus':'magicalBonus','Attack rate':'attackRateField','Target parry':'targetParryField','Critical rate':'critRateField','Target crit resist':'targetCritResistField','Target block rate':'targetBlockRateField','Block ignore':'blockIgnoreField'};
  function fieldName(name){
   if(has(fieldAliases,name))return t(fieldAliases[name]);
   if(has(english,name))return t(name);

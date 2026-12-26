@@ -7,15 +7,13 @@ const defaults=H.defaults();
 
 /* Database-backed selectors; the optional manual fields remain available. */
 let skillDatabase=null;
+let passiveDatabase=null;
 let catalogueFailed=false;
 const kindFor={physicalSkill:'physical',imbue:'imbue',nuke:'nuke'};
 const skillNames=globalThis.SilkroadSkillNames;
 function skillLabel(g){
  return skillNames.label(skillDatabase?.groups[g]?.nameKey,g,I.locale,t);
 }
-// Starting loadout uses actual skill records, never fabricated skill damage.
-// If a series is unavailable after lowering level, use an eligible earlier
-// book in the same skill family. All these choices remain user-editable.
 const starterSeries={
  physicalSkill:'SKILL_CH_BOW_POWER_D',
  imbue:'SKILL_CH_FIRE_GIGONGTA_E',
@@ -29,8 +27,6 @@ function pickEligibleFamilyGroup(k,preferred){
  const parent=preferred.slice(0,preferred.lastIndexOf('_')+1);
  const books=all.filter(x=>x.group.startsWith(parent));
  if(!books.length){
-  // E.g. player switches from Bow to Heuksal: use strongest eligible
-  // physical skill in the new weapon tree instead of stale Bow data.
   if(k!=='physicalSkill'||!all.length)return '';
   return all.sort((a,b)=>
     b.max.requiredMasteryLevel-a.max.requiredMasteryLevel ||
@@ -50,21 +46,19 @@ function selectStarterSkills(){
  refreshSkillSelectors();
 }
 
-
 function masterFor(k){return Number($('mastery-'+({physicalSkill:'physical',imbue:'imbue',nuke:'nuke'}[k])).value);}
 function listFor(k){
  const family=k==='physicalSkill'?({sword:'SWORD',spear:'SPEAR',bow:'BOW'}[$('weapon').value]):null;
  const C=globalThis.SilkroadSkillCatalog;
  const regular=C.groups(skillDatabase,kindFor[k],family,masterFor(k));
  if(k!=='nuke')return regular;
- // Lightning's CHUNDUNG ("Shock Lion Shout") is a magical offensive skill,
- // not a STORM-family nuke. It belongs in the magical-skill selector too.
  return [...regular,...C.groups(skillDatabase,'magical',null,masterFor(k))]
    .sort((a,b)=>a.group.localeCompare(b.group));
 }
 function option(value,label){const o=document.createElement('option');o.value=value;o.textContent=label;return o;}
 function refreshSkillSelectors(){
  if(!skillDatabase)return;
+ const C=globalThis.SilkroadSkillCatalog;
  for(const k of Object.keys(kindFor)){
   const select=$(k+'-group'),previous=select.value;
   const choices=listFor(k);
@@ -72,7 +66,6 @@ function refreshSkillSelectors(){
   const stillAvailable=choices.some(c=>c.group===previous);
   if(stillAvailable)select.value=previous;
   else if(previous) {
-   // Move down the same skill-tree series when mastery decreases.
    const fallback=pickEligibleFamilyGroup(k,previous);
    if(fallback)select.value=fallback;
    else for(const field of ['min','max','rate'])$(k+'-'+field).value='';
@@ -81,9 +74,15 @@ function refreshSkillSelectors(){
   lvl.replaceChildren(option('',t('auto')));
   const group=select.value;
   if(group){
-   const list=globalThis.SilkroadSkillCatalog.availableLevels(skillDatabase,group,masterFor(k));
-   for(const rec of list)lvl.append(option(String(rec[1]),t('skillLevel',{level:fmt(rec[1]),mastery:fmt(rec[2])})));
-   if(list.some(rec=>String(rec[1])===old))lvl.value=old;
+   // Deduplicated learned skill levels; multi-hit chains show hit count cleanly.
+   const summaries=C.levelSummary(skillDatabase,group,masterFor(k));
+   for(const rec of summaries){
+    const label=rec.hitCount>1
+     ? t('skillLevelHits',{level:fmt(rec.skillLevel),mastery:fmt(rec.requiredMasteryLevel),hits:fmt(rec.hitCount)})
+     : t('skillLevel',{level:fmt(rec.skillLevel),mastery:fmt(rec.requiredMasteryLevel)});
+    lvl.append(option(String(rec.skillLevel),label));
+   }
+   if(summaries.some(rec=>String(rec.skillLevel)===old))lvl.value=old;
   }
   const row=selectedSkill(k);
   const autoNote=$(k+'-auto-note');
@@ -94,7 +93,9 @@ function refreshSkillSelectors(){
    $(k+'-min').value=String(row.powerMin);
    $(k+'-max').value=String(row.powerMax);
    $(k+'-rate').value=String(row.primaryDamagePercent);
-   autoNote.textContent=t('loaded',{level:fmt(row.skillLevel)});
+   autoNote.textContent=row.hitCount>1
+    ? t('loadedHits',{level:fmt(row.skillLevel),hits:fmt(row.hitCount),total:fmt(row.totalPrimaryPercent)})
+    : t('loaded',{level:fmt(row.skillLevel)});
   }
  }
 }
@@ -107,6 +108,17 @@ const profileSources={
  original:'data/chinese-skills.json',
  vsro:'data/chinese-skills-vsro.json'
 };
+async function loadPassives(){
+ try{
+  const res=await fetch('data/chinese-passives-buffs-vsro.json');
+  if(!res.ok)return;
+  const data=await res.json();
+  if(data&&data.schemaVersion===1&&data.passives){
+   passiveDatabase=data;
+   update();
+  }
+ }catch(_){/* Optional enhancement; manual fields still work. */}
+}
 async function loadSkillProfile(which,sequence){
  if(!Object.prototype.hasOwnProperty.call(profileSources,which))
    throw new Error('Unknown skill data profile.');
@@ -137,6 +149,7 @@ function switchSkillProfile(){
   e.textContent=t('catalogError');
  });
 }
+loadPassives();
 switchSkillProfile();
 
 function field(parent,id,label,value,min=0,step='any'){
@@ -146,8 +159,6 @@ function field(parent,id,label,value,min=0,step='any'){
   Object.assign(input,{id,type:'number',value:value===null?'':String(value),min:String(min),step,required:true});
   wrap.append(lab,input);parent.append(wrap);
 }
-// This is an explicitly labeled, historical single-value example, not
-// fabricated C-screen min/max data. Replace it with a real character's AP.
 const demoAP={physicalMin:3012,physicalMax:3012,magicalMin:2638,magicalMax:2638};
 for (const [key,label] of [
  ['physicalMin','physicalMin'],['physicalMax','physicalMax'],
@@ -157,7 +168,7 @@ for (const [key,label] of [
  ['physicalReinforceMin','physicalReinforceMin'],['physicalReinforceMax','physicalReinforceMax'],
  ['magicalReinforceMin','magicalReinforceMin'],['magicalReinforceMax','magicalReinforceMax']
 ]) field($('reinforcement-fields'),key,label,defaults.weapon[key]);
-for (const [key,label] of [['physicalSkill','physicalSkill'],['imbue','imbue'],['nuke','nuke']]) {
+for (const [key] of [['physicalSkill'],['imbue'],['nuke']]) {
  const x=defaults[key];
  for(const [fieldName,caption] of [['min','skillMin'],['max','skillMax'],['rate','skillRate']])
    field($(key+'-fields'),key+'-'+fieldName,caption,x[fieldName],0,'any');
@@ -166,16 +177,25 @@ for(const [key,label,value] of [
  ['targetLevel','targetLevel',1],
  ['physicalDefense','physicalDefense',7],['magicalDefense','magicalDefense',10],
  ['physicalAbsorption','physicalAbsorption',1],['magicalAbsorption','magicalAbsorption',1],
- ['physicalBonus','physicalBonus',0],['magicalBonus','magicalBonus',0]
-]) field($('target-fields'),key,label,value,key==='targetLevel'||key==='parry'?1:0,key==='targetLevel'?'1':'any');
+ ['physicalBonus','physicalBonus',0],['magicalBonus','magicalBonus',0],
+ ['attackRate','attackRateField',100],['targetParry','targetParryField',100],
+ ['critRate','critRateField',0],['targetCritResist','targetCritResistField',0],
+ ['targetBlockRate','targetBlockRateField',0],['blockIgnore','blockIgnoreField',0]
+]) field($('target-fields'),key,label,value,key==='targetLevel'||key==='targetParry'?1:0,key==='targetLevel'?'1':'any');
 for(const [key,label] of [
  ['physical','physicalMastery'],['imbue','imbueMastery'],['nuke','nukeMastery']
 ]) field($('mastery-fields'),'mastery-'+key,label,Number($('level').value),0,'1');
+
 const ids=[...document.querySelectorAll('#hybrid-form input, #hybrid-form select')].map(e=>e.id);
 const initialValues=Object.fromEntries(ids.map(id=>[id,$(id).type==='checkbox'?$(id).checked:$(id).value]));
+
+function statLevelForPoints(){
+ const lv=Number($('level').value)||1;
+ const maxLv=Number($('maxLevelReached').value)||lv;
+ return Math.max(lv,maxLv);
+}
 function usable(){
- const lv=Number($('level').value);
- const total=Math.max(0,(lv-1)*3);
+ const total=Math.max(0,(statLevelForPoints()-1)*3);
  const unspent=Math.min(total,Math.max(0,Number($('unspentPoints').value)||0));
  return Math.max(0,total-unspent);
 }
@@ -186,9 +206,34 @@ function syncPoints(rescale=false){
  if(rescale && previousUsable>0) next=Math.round(prior/previousUsable*n);
  slider.max=String(n);slider.value=String(Math.max(0,Math.min(n,next)));
  previousUsable=n;
- $('available-note').textContent=t('available',{available:fmt(n),total:fmt((Number($('level').value)-1)*3)});
+ $('available-note').textContent=t('available',{available:fmt(n),total:fmt((statLevelForPoints()-1)*3)});
  $('str-alloc').textContent=t('strAllocation',{points:fmt(slider.value)});
  $('int-alloc').textContent=t('intAllocation',{points:fmt(n-Number(slider.value))});
+}
+function passiveVal(key,mastery){
+ const C=globalThis.SilkroadSkillCatalog;
+ const hit=C.selectPassive(passiveDatabase,key,Math.trunc(Number(mastery)||0));
+ return hit?hit.value:0;
+}
+function refreshPassiveBadges(){
+ const pm=Number($('mastery-physical').value)||0;
+ const im=Number($('mastery-imbue').value)||0;
+ const nm=Number($('mastery-nuke').value)||0;
+ const lv=Number($('level').value)||0;
+ const cHP=passiveVal('cheolsamHP',pm||lv);
+ const fMP=passiveVal('forceMP',nm||lv);
+ const fPhy=passiveVal('firePassivePhyPct',im||lv);
+ const fBuf=passiveVal('fireBuffPhyPct',im||lv);
+ const lMag=passiveVal('lightningBuffMagPct',nm||im||lv);
+ const snow=passiveVal('coldSnowShieldPct',nm||im||lv);
+ const bowHR=passiveVal('bowPassiveHitRate',pm||lv);
+ $('badge-cheolsam').textContent=cHP?'+'+fmt(cHP)+' HP':'';
+ $('badge-forceMP').textContent=fMP?'+'+fmt(fMP)+' MP':'';
+ $('badge-fire').textContent=fPhy?'+'+fmt(fPhy)+'%':'';
+ $('badge-fireBuff').textContent=fBuf?'+'+fmt(fBuf)+'%':'';
+ $('badge-lightning').textContent=lMag?'+'+fmt(lMag)+'%':'';
+ $('badge-snowShield').textContent=snow?fmt(snow)+'% MP':'';
+ $('badge-bowHR').textContent=bowHR?'+'+fmt(bowHR)+' AR':'';
 }
 function read(){
  const s=H.defaults();
@@ -196,27 +241,64 @@ function read(){
  s.level=val('level');s.maxLevelReached=val('maxLevelReached');
  s.unspentPoints=val('unspentPoints');s.allocatedSTR=val('strPoints');
  for(const k of ['bonusSTR','bonusINT','extraHP','extraMP','devilRate'])s[k]=val(k);
+ s.attackRate=val('attackRate')??100;
+ s.lowDamageFloor=$('lowDamageFloor').checked;
  s.weapon.key=$('weapon').value;s.weapon.apMode=$('apMode').value;
  for(const k of ['physical','imbue','nuke'])s.masteries[k]=val('mastery-'+k);
- // Keep recovered math inside the engine; no player-facing calculator mode.
- s.imbue.mode='attack';
+ s.imbue.mode=$('imbueMode').value;
  s.weapon.basicPercent=({sword:60,spear:117,bow:84})[s.weapon.key];
  for(const k of ['physicalMin','physicalMax','magicalMin','magicalMax','physicalReinforceMin','physicalReinforceMax','magicalReinforceMin','magicalReinforceMax'])s.weapon[k]=val(k);
  for(const k of ['physicalSkill','imbue','nuke']){
    for(const f of ['min','max','rate'])s[k][f]=val(k+'-'+f);
-   // A selected database skill is active automatically. For manual mode
-   // all three entered fields activate the skill; incomplete data does not.
    s[k].enabled=['min','max','rate'].every(f=>s[k][f]!==null);
  }
 
  for(const k of Object.keys(kindFor)){const chosen=selectedSkill(k);if(chosen){
   s[k].enabled=true;s[k].min=chosen.powerMin;s[k].max=chosen.powerMax;
   s[k].rate=chosen.primaryDamagePercent;
-  if(k==='nuke')s.nuke.secondaryPercent=chosen.secondaryPercent;
+  if(k==='physicalSkill'){
+   s.physicalSkill.secondaryPercent=chosen.secondaryPercent;
+   s.physicalSkill.downAttackPercent=chosen.downAttackPercent||0;
+   s.physicalSkill.critFlat=chosen.critFlat||0;
+   s.physicalSkill.critPercent=chosen.critPercent||0;
+   s.physicalSkill.hits=chosen.hits.map(h=>({
+    min:h.powerMin,max:h.powerMax,rate:h.primaryDamagePercent,
+    secondaryPercent:h.secondaryPercent,
+    downAttackPercent:h.downAttackPercent||0,
+    critFlat:h.critFlat||0,critPercent:h.critPercent||0
+   }));
+  }
+  if(k==='nuke'){
+   s.nuke.secondaryPercent=chosen.secondaryPercent;
+   s.nuke.downAttackPercent=chosen.downAttackPercent||0;
+  }
  }}
  s.target.level=val('targetLevel');
+ s.target.parry=val('targetParry')??100;
  for(const f of ['physicalDefense','magicalDefense','physicalAbsorption','magicalAbsorption'])s.target[f]=val(f);
  s.damageBonuses.physical=val('physicalBonus');s.damageBonuses.magical=val('magicalBonus');
+
+ // Chinese passives & buffs from ESTEL_VSRO188
+ const pm=s.masteries.physical||0, im=s.masteries.imbue||0, nm=s.masteries.nuke||0, lv=s.level||0;
+ s.passives.cheolsamHP=$('passive-cheolsam').checked?passiveVal('cheolsamHP',pm||lv):0;
+ s.passives.forceMP=$('passive-forceMP').checked?passiveVal('forceMP',nm||lv):0;
+ s.passives.firePhyPct=$('passive-fire').checked?passiveVal('firePassivePhyPct',im||lv):0;
+ s.passives.fireBuffPct=$('buff-fire').checked?passiveVal('fireBuffPhyPct',im||lv):0;
+ s.passives.lightningMagPct=$('buff-lightning').checked?passiveVal('lightningBuffMagPct',nm||im||lv):0;
+ s.passives.snowShieldPct=$('buff-snowShield').checked?passiveVal('coldSnowShieldPct',nm||im||lv):0;
+ s.passives.bowHitRate=$('passive-bowHR').checked?passiveVal('bowPassiveHitRate',pm||lv):0;
+
+ // Combat modifiers
+ s.combat.berserk=$('berserk').checked;
+ s.combat.targetDown=$('targetDown').checked;
+ s.combat.devilActivePct=Number($('devilActive').value)||0;
+ s.combat.damageScrollPct=Number($('damageScroll').value)||0;
+ s.combat.targetAbsorbScrollPct=Number($('targetAbsorbScroll').value)||0;
+ s.combat.critRate=val('critRate')??0;
+ s.combat.targetCritResist=val('targetCritResist')??0;
+ s.combat.targetBlockRate=val('targetBlockRate')??0;
+ s.combat.blockIgnore=val('blockIgnore')??0;
+
  return H.verify(s);
 }
 function row(name,value,description=''){
@@ -232,12 +314,17 @@ function damageRange(r,crit=false){
  const d=crit?r.critical:r.normal;
  return '\u2066'+fmt(d.min)+' – '+fmt(d.max)+'\u2069';
 }
-function quickCard(label, value, note='',icon='activity',kind='stat'){
+function quickCard(label, value, note='',icon='activity',kind='stat',extraNotes=[]){
  const c=document.createElement('div');c.className='quick-card '+kind;
  const heading=document.createElement('span');heading.textContent=t(label);
  const number=document.createElement('strong');number.textContent=value;
- const glyph=document.createElement('span');glyph.className='mini-icon';glyph.setAttribute('aria-hidden','true');glyph.textContent=({heart:'♡',droplet:'♧',swords:'⚔',flame:'♨',sword:'⚔',target:'◎',spark:'✦',activity:'◈'})[icon]||'◈';c.append(glyph,heading,number);
+ const glyph=document.createElement('span');glyph.className='mini-icon';glyph.setAttribute('aria-hidden','true');glyph.textContent=({heart:'♡',droplet:'♧',swords:'⚔',flame:'♨',sword:'⚔',target:'◎',spark:'✦',activity:'◈'})[icon]||'◈';
+ c.append(glyph,heading,number);
  if(note){const small=document.createElement('small');small.textContent=note;c.append(small);}
+ for(const extra of extraNotes){
+  if(!extra)continue;
+  const small=document.createElement('small');small.className='avg-note';small.textContent=extra;c.append(small);
+ }
  return c;
 }
 const damageOutputs=[
@@ -248,9 +335,26 @@ const damageOutputs=[
 const hasPhysicalCritical=key=>!['nuke','nukeImbue'].includes(key);
 function renderQuick(result){
  const st=result.stats;
- const cards=[quickCard('HP',fmt(st.HP)),quickCard('MP',fmt(st.MP)),quickCard('physicalBalance',fmt(st.physicalBalance)+'%'),quickCard('magicalBalance',fmt(st.magicalBalance)+'%')];
+ const cards=[
+  quickCard('HP',fmt(st.HP)),
+  quickCard('MP',fmt(st.MP)),
+  quickCard('physicalBalance',fmt(st.physicalBalance)+'%'),
+  quickCard('magicalBalance',fmt(st.magicalBalance)+'%')
+ ];
+ if(st.snowShieldPct>0){
+  cards.push(quickCard('effectiveHP',fmt(st.effectiveHP),t('snowShieldNote',{pct:fmt(st.snowShieldPct)}),'activity','stat ehp'));
+ }
  for(const [key,label] of damageOutputs){
-  cards.push(quickCard(label,damageRange(result[key]),hasPhysicalCritical(key)?t('critical',{value:damageRange(result[key],true)}):'','activity','damage'));
+  const item=result[key];
+  const critNote=hasPhysicalCritical(key)?t('critical',{value:damageRange(item,true)}):'';
+  const extras=[];
+  if(item&&item.hitCount>1){
+   extras.push(t('hitsTotalNote',{hits:fmt(item.hitCount)}));
+  }
+  if(item&&item.expected){
+   extras.push(t('avgNote',{value:fmt(Math.round(item.expected.effective))}));
+  }
+  cards.push(quickCard(label,damageRange(item),critNote,'activity','damage',extras));
  }
  $('quick-results').replaceChildren(...cards);
 }
@@ -261,13 +365,16 @@ function column(title,result,selected=false){
  const st=result.stats,ap=result.ap;
  c.append(row('STR / INT',fmt(st.STR)+' / '+fmt(st.INT)));
  c.append(row('HP / MP',fmt(st.HP)+' / '+fmt(st.MP)));
+ if(st.snowShieldPct>0)c.append(row('effectiveHP',fmt(st.effectiveHP)));
  c.append(row('physicalBalance',fmt(st.physicalBalance)+'%'));
  c.append(row('magicalBalance',fmt(st.magicalBalance)+'%'));
  c.append(row(($('apMode').value==='tooltip'?t('estimated',{label:t('physicalAP')}):t('physicalAP')),ap?ap.physical.map(fmt).join(' – '):'—'));
  c.append(row(($('apMode').value==='tooltip'?t('estimated',{label:t('magicalAP')}):t('magicalAP')),ap?ap.magical.map(fmt).join(' – '):'—'));
  for(const [key,label] of damageOutputs){
-  c.append(row(label,damageRange(result[key])));
-  if(hasPhysicalCritical(key))c.append(row(t('criticalLabel',{label:t(label)}),damageRange(result[key],true)));
+  const item=result[key];
+  const note=item&&item.hitCount>1?t('hitsTotalNote',{hits:fmt(item.hitCount)}):'';
+  c.append(row(label,damageRange(item),note));
+  if(hasPhysicalCritical(key))c.append(row(t('criticalLabel',{label:t(label)}),damageRange(item,true)));
  }
  return c;
 }
@@ -283,7 +390,7 @@ function refreshWeapon(){
  $('setup-label').textContent=weaponNames[key]+' · '+(Number($('targetLevel').value)===1?'Manyang · ':'')+t('targetSummary',{level:fmt($('targetLevel').value)});
 }
 function update(){
- clearTimeout(timer);syncPoints();refreshWeapon();refreshSkillSelectors();
+ clearTimeout(timer);syncPoints();refreshWeapon();refreshSkillSelectors();refreshPassiveBadges();
  for(const k of ['physical','imbue','nuke'])$('mastery-'+k).max=$('level').value;
  $('character-ap-heading').textContent=t($('apMode').value==='displayed'?'characterAP':'weaponAP');
  $('ap-source-note').textContent=t($('apMode').value==='displayed'?'cScreen':'tooltip');
@@ -319,12 +426,10 @@ function readStats(){
 function selectWeapon(key){previousWeapon=key;refreshWeapon();}
 $('hybrid-form').addEventListener('submit',e=>e.preventDefault());
 $('hybrid-form').addEventListener('input',e=>{
- if(e.target.id==='level'||e.target.id==='unspentPoints'){
+ if(e.target.id==='level'||e.target.id==='unspentPoints'||e.target.id==='maxLevelReached'){
   if(e.target.id==='level'){
    const currentLevel=Number(e.target.value);
    if(Number($('maxLevelReached').value)===previousLevel)$('maxLevelReached').value=e.target.value;
-   // Default: every mastery follows character level. A deliberately
-   // lowered mastery stays lowered, except that it can never exceed level.
    for(const k of ['physical','imbue','nuke']){
     const control=$('mastery-'+k),mastery=Number(control.value);
     if(mastery===previousLevel||mastery>currentLevel)control.value=e.target.value;
@@ -338,13 +443,9 @@ $('hybrid-form').addEventListener('input',e=>{
  for(const k of Object.keys(kindFor)){
   if(e.target.id===k+'-group'||e.target.id===k+'-skillLevel')autoSeries[k]=false;
   if(e.target.id===k+'-group' && !$(k+'-group').value){
-   // Selecting Manual values is an explicit reset, not an instruction
-   // to keep the hidden, previously database-filled AP and percentage.
    for(const field of ['min','max','rate'])$(k+'-'+field).value='';
   }
  }
- // When the level or learned mastery changes, auto-picked skills follow the
- // strongest unlocked book; user-selected skills/levels remain untouched.
  if(e.target.id==='level'||e.target.id==='weapon'||e.target.id.startsWith('mastery-'))
   selectStarterSkills();
  clearTimeout(timer);timer=setTimeout(update,90);

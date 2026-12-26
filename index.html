@@ -7,15 +7,15 @@
   <meta name="description" content="Compare Silkroad Chinese STR and INT builds, HP, MP, physical, critical and magical damage.">
   <title>xSilkroad Hybrid Calculator</title>
   <link rel="stylesheet" href="style.css">
-  <link rel="stylesheet" href="hybrid.css?v=20261008-12">
-  <script defer src="i18n-en.js"></script>
-  <script defer src="i18n.js"></script>
+  <link rel="stylesheet" href="hybrid.css?v=20261226-1">
+  <script defer src="i18n-en.js?v=20261226-1"></script>
+  <script defer src="i18n.js?v=20261226-1"></script>
   <script defer src="skill-names-data.js"></script>
   <script defer src="skill-names.js"></script>
-  <script defer src="engine.js?v=20261008-7"></script>
-  <script defer src="hybrid-engine.js?v=20261008-7"></script>
-  <script defer src="skill-catalog.js?v=20261008-8"></script>
-  <script defer src="hybrid-app.js?v=20261008-12"></script>
+  <script defer src="engine.js?v=20261226-1"></script>
+  <script defer src="hybrid-engine.js?v=20261226-1"></script>
+  <script defer src="skill-catalog.js?v=20261226-1"></script>
+  <script defer src="hybrid-app.js?v=20261226-1"></script>
 </head>
 <body>
 <header>
@@ -119,9 +119,20 @@
             <div class="field"><label for="imbue-group" data-i18n="series">Skill series</label><select id="imbue-group"><option value="" data-i18n="manual">Manual values</option></select></div>
             <div class="field"><label for="imbue-skillLevel" data-i18n="learned">Learned skill level</label><select id="imbue-skillLevel"><option value="" data-i18n="auto">Auto: highest available</option></select></div>
             <p class="skill-auto-note" id="imbue-auto-note" hidden></p>
-            
             <div class="fields skill-manual-fields" id="imbue-fields"></div>
-
+          </section>
+          <section class="config-section">
+            <h3 data-i18n="passivesTitle">Chinese Passives &amp; Buffs</h3>
+            <p class="config-note" data-i18n="passivesHelp">Auto-scaled from ESTEL_VSRO188 using your learned mastery levels.</p>
+            <div class="toggle-list">
+              <label class="toggle-row"><input id="passive-cheolsam" type="checkbox"><span data-i18n="passiveCheolsam">Heuksal Cheolsam (HP)</span><span class="passive-badge" id="badge-cheolsam"></span></label>
+              <label class="toggle-row"><input id="passive-forceMP" type="checkbox"><span data-i18n="passiveForceMP">Force Increasing (MP)</span><span class="passive-badge" id="badge-forceMP"></span></label>
+              <label class="toggle-row"><input id="passive-fire" type="checkbox"><span data-i18n="passiveFire">Fire Passive (Phy %)</span><span class="passive-badge" id="badge-fire"></span></label>
+              <label class="toggle-row"><input id="buff-fire" type="checkbox"><span data-i18n="buffFire">Flame Body (Phy %)</span><span class="passive-badge" id="badge-fireBuff"></span></label>
+              <label class="toggle-row"><input id="buff-lightning" type="checkbox"><span data-i18n="buffLightning">Piercing Force (Mag %)</span><span class="passive-badge" id="badge-lightning"></span></label>
+              <label class="toggle-row"><input id="buff-snowShield" type="checkbox"><span data-i18n="buffSnowShield">Cold Snow Shield (EHP)</span><span class="passive-badge" id="badge-snowShield"></span></label>
+              <label class="toggle-row"><input id="passive-bowHR" type="checkbox"><span data-i18n="passiveBowHR">Pacheon Mind Concentration (AR)</span><span class="passive-badge" id="badge-bowHR"></span></label>
+            </div>
           </section>
           <section class="config-section">
             <h3 data-i18n="additional">Additional Options</h3>
@@ -142,7 +153,6 @@
             <div class="field"><label for="physicalSkill-group" data-i18n="series">Skill series</label><select id="physicalSkill-group"><option value="" data-i18n="manual">Manual values</option></select></div>
             <div class="field"><label for="physicalSkill-skillLevel" data-i18n="learned">Learned skill level</label><select id="physicalSkill-skillLevel"><option value="" data-i18n="auto">Auto: highest available</option></select></div>
             <p class="skill-auto-note" id="physicalSkill-auto-note" hidden></p>
-            
             <div class="fields skill-manual-fields" id="physicalSkill-fields"></div>
           </section>
           <section class="config-section">
@@ -150,8 +160,49 @@
             <div class="field"><label for="nuke-group" data-i18n="series">Skill series</label><select id="nuke-group"><option value="" data-i18n="manual">Manual values</option></select></div>
             <div class="field"><label for="nuke-skillLevel" data-i18n="learned">Learned skill level</label><select id="nuke-skillLevel"><option value="" data-i18n="auto">Auto: highest available</option></select></div>
             <p class="skill-auto-note" id="nuke-auto-note" hidden></p>
-            
             <div class="fields skill-manual-fields" id="nuke-fields"></div>
+          </section>
+          <section class="config-section">
+            <h3 data-i18n="combatTitle">Combat &amp; Formula Modifiers</h3>
+            <div class="field">
+              <label for="imbueMode" data-i18n="imbueModeLabel">Imbue formula</label>
+              <select id="imbueMode">
+                <option value="secondary" selected data-i18n="imbueModeSecondary">vSRO 1.188 Server (Secondary)</option>
+                <option value="attack" data-i18n="imbueModeAttack">Historical (Attack Rate)</option>
+              </select>
+            </div>
+            <div class="toggle-list">
+              <label class="toggle-row"><input id="lowDamageFloor" type="checkbox" checked><span data-i18n="lowDamageFloorLabel">5% Low-Damage Floor (vSRO 1.188)</span></label>
+              <label class="toggle-row"><input id="berserk" type="checkbox"><span data-i18n="berserkLabel">Berserk / Hwan (×2 damage)</span></label>
+              <label class="toggle-row"><input id="targetDown" type="checkbox"><span data-i18n="targetDownLabel">Target Knocked Down (Down Attack)</span></label>
+            </div>
+            <div class="fields">
+              <div class="field">
+                <label for="devilActive" data-i18n="devilActiveLabel">Devil Spirit Active</label>
+                <select id="devilActive">
+                  <option value="0" selected data-i18n="offOption">Off</option>
+                  <option value="20">+20%</option>
+                  <option value="25">+25%</option>
+                  <option value="30">+30%</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="damageScroll" data-i18n="damageScrollLabel">Damage Increase Scroll</label>
+                <select id="damageScroll">
+                  <option value="0" selected data-i18n="offOption">Off</option>
+                  <option value="10">+10%</option>
+                  <option value="20">+20%</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="targetAbsorbScroll" data-i18n="targetAbsorbScrollLabel">Target Absorb Scroll</label>
+                <select id="targetAbsorbScroll">
+                  <option value="0" selected data-i18n="offOption">Off</option>
+                  <option value="10">10%</option>
+                  <option value="20">20%</option>
+                </select>
+              </div>
+            </div>
           </section>
           <section class="config-section">
             <h3 data-i18n="target">Target · Manyang</h3>

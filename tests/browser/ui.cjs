@@ -30,9 +30,12 @@ test('browser: five results, preserved manual inputs, mastery errors, reset and 
   const page=await browser.newPage({viewport:{width:1440,height:1000}}),errors=[];
   page.on('pageerror',e=>errors.push(e.message));
   await page.goto(fixture.url);
+  // First screen: only the main choices and one headline; everything else starts closed.
+  for(const id of ['level','weapon','strPoints','physicalSkill-group','imbue-group','headline'])assert.equal(await page.locator('#'+id).isVisible(),true,id);
+  for(const id of ['physicalMin','bonusSTR','nuke-group','quick-results','comparison'])assert.equal(await page.locator('#'+id).isVisible(),false,id);
   await page.waitForFunction(()=>document.querySelector('#physicalSkill-group')?.value==='SKILL_CH_BOW_POWER_D' && document.querySelector('#imbue-group')?.value==='SKILL_CH_FIRE_GIGONGTA_E');
   await page.locator('#customize').evaluate(e=>e.open=true);
-  await page.locator('#weapon-details').evaluate(e=>e.open=true);
+  for(const id of ['own-stats','all-damage'])await page.locator('#'+id).evaluate(e=>e.open=true);
   assert.equal(await page.locator('#physicalMin').inputValue(),'3012');
   assert.equal(await page.locator('#physicalMax').inputValue(),'3012');
   assert.equal(await page.locator('#magicalMin').inputValue(),'2638');
@@ -40,8 +43,10 @@ test('browser: five results, preserved manual inputs, mastery errors, reset and 
   assert.equal(await page.locator('#nuke-group').inputValue(),'SKILL_CH_FIRE_GIGONGSUL_F');
   assert.match(await page.locator('#quick-results').innerText(),/Normal \+ Imbue/);
   assert.equal(await page.locator('#error').isVisible(),false);
+  assert.match(await page.locator('#headline').innerText(),/Physical Skill \+ Imbue\s+\u2066?33,997 – 38,750/);
+  assert.equal(await page.locator('#example-badge').isVisible(),true);
   assert.equal(await page.locator('#quick-results .damage').count(),6);
-  assert.deepEqual(await page.locator('#quick-results .damage>span:not(.mini-icon)').allTextContents(),
+  assert.deepEqual(await page.locator('#quick-results .damage>span').allTextContents(),
    ['Normal Attack','Normal + Imbue','Physical Skill','Physical Skill + Imbue','Nuke','Nuke + Imbue']);
   assert.ok((await page.locator('#quick-results .damage strong').allTextContents()).every(x=>x.trim()!=='—'));
   assert.equal(await page.locator('#physicalSkill-group').inputValue(),'SKILL_CH_BOW_POWER_D');
@@ -129,7 +134,7 @@ test('localization: all 16 languages preserve inputs and results; RTL, mobile, n
   await page.goto(fixture.url);
   await page.waitForFunction(()=>document.querySelector('#physicalSkill-group').value==='SKILL_CH_BOW_POWER_D');
   await page.locator('#customize').evaluate(e=>e.open=true);
-  await page.locator('#weapon-details').evaluate(e=>e.open=true);
+  for(const id of ['own-stats','all-damage'])await page.locator('#'+id).evaluate(e=>e.open=true);
   await page.locator('#physicalSkill-skillLevel').selectOption('2');
   await page.locator('#bonusSTR').fill('31');
   await page.waitForFunction(()=>HybridEngine.compare(read()).selected.stats.STR===447);
@@ -141,7 +146,7 @@ test('localization: all 16 languages preserve inputs and results; RTL, mobile, n
    const pack=require('../../locales/'+locale+'.json');
    assert.equal(await page.locator('h1').textContent(),pack.hero,locale);
    assert.equal(await page.locator('[data-i18n-aria]').getAttribute('aria-label'),pack.presets);
-   assert.equal(await page.locator('#quick-results .damage').first().locator('span:not(.mini-icon)').textContent(),pack.normal);
+   assert.equal(await page.locator('#quick-results .damage').first().locator('span').textContent(),pack.normal);
    assert.deepEqual(await values(),initial,locale+' inputs');
    assert.deepEqual(await page.evaluate(()=>HybridEngine.compare(read())),result,locale+' math');
    assert.equal(await page.locator('html').getAttribute('dir'),['ar','fa'].includes(locale)?'rtl':'ltr');

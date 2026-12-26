@@ -2,6 +2,8 @@
 
 Static Chinese STR/INT build calculator with six separate results: normal attack, physical skill, nuke, normal + imbue, physical skill + imbue, and nuke + imbue. Critical ranges double only the physical component before core truncation.
 
+The first screen holds only level, weapon, STR/INT distribution, physical skill and imbue, next to one large result. Your own extra stats and attack power, the full list of six results, Advanced Settings and the build comparison open on demand.
+
 The UI starts with the explicitly labeled historical Lv100 bow AP example and database-backed starter skills. Replace the example with your own C-screen ranges. Learned mastery **levels** are in Advanced Settings and must not exceed character level; zero means no learned mastery. Changing the normal-attack mastery preserves manual equipment, skill and stat entries.
 
 Normal descriptors are Bicheon sword/blade 60%, Heuksal spear/glaive 117%, Pacheon bow 84%. Physical skills and nukes use their own rates. The default historical imbue mapping uses the attacking normal/physical skill rate and applies elemental mastery to magical AP plus imbue AP. The alternative recovered secondary caller requires explicit descriptor secondary percentages; see [the adapter specification](docs/HYBRID_FORMULA.md).
@@ -20,7 +22,7 @@ The runtime has no package dependencies. Serve this directory over HTTP: skill c
 
 ## Languages and skill names
 
-Use the header language selector for English, Turkish, Arabic, Persian, Vietnamese, Thai, Indonesian, Russian, Brazilian Portuguese, Spanish, German, French, Polish, Romanian, Korean or Simplified Chinese. English is the default and fallback; your choice is saved locally. Arabic and Persian support RTL. Language changes preserve build inputs and calculation results.
+Use the header language selector for English, Turkish, Arabic, Persian, Vietnamese, Thai, Indonesian, Russian, Brazilian Portuguese, Spanish, German, French, Polish, Romanian, Korean or Simplified Chinese. The first visit follows the browser language, with English as the fallback; your choice is saved locally. Arabic and Persian support RTL. Language changes preserve build inputs and calculation results.
 
 UI translations are separate from sourced game names. Exact client text is available for English, Vietnamese and Korean; other languages use clearly marked English names. Unverified names retain their DB codes. [Community evidence, naming provenance, limitations and translation maintenance](docs/LOCALIZATION.md) documents why each language is included without claiming unsupported country popularity. Edit `locales/*.json`; run `npm run i18n:sync` after changing English messages.
 

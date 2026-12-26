@@ -314,15 +314,13 @@ function damageRange(r,crit=false){
  const d=crit?r.critical:r.normal;
  return '\u2066'+fmt(d.min)+' – '+fmt(d.max)+'\u2069';
 }
-function quickCard(label, value, note='',icon='activity',kind='stat',extraNotes=[]){
+function quickCard(label,value,note='',kind='stat',extraNotes=[]){
  const c=document.createElement('div');c.className='quick-card '+kind;
  const heading=document.createElement('span');heading.textContent=t(label);
  const number=document.createElement('strong');number.textContent=value;
- const glyph=document.createElement('span');glyph.className='mini-icon';glyph.setAttribute('aria-hidden','true');glyph.textContent=({heart:'♡',droplet:'♧',swords:'⚔',flame:'♨',sword:'⚔',target:'◎',spark:'✦',activity:'◈'})[icon]||'◈';
- c.append(glyph,heading,number);
+ c.append(heading,number);
  if(note){const small=document.createElement('small');small.textContent=note;c.append(small);}
  for(const extra of extraNotes){
-  if(!extra)continue;
   const small=document.createElement('small');small.className='avg-note';small.textContent=extra;c.append(small);
  }
  return c;
@@ -333,8 +331,15 @@ const damageOutputs=[
  ['nuke','nuke'],['nukeImbue','nukeImbue']
 ];
 const hasPhysicalCritical=key=>!['nuke','nukeImbue'].includes(key);
-function renderQuick(result){
- const st=result.stats;
+function damageCard(result,key,label){
+ const item=result[key];
+ const critNote=hasPhysicalCritical(key)?t('critical',{value:damageRange(item,true)}):'';
+ const extras=[];
+ if(item&&item.hitCount>1)extras.push(t('hitsTotalNote',{hits:fmt(item.hitCount)}));
+ if(item&&item.expected)extras.push(t(hasPhysicalCritical(key)?'avgCritNote':'avgNote',{value:fmt(Math.round(item.expected.effective))}));
+ return quickCard(label,damageRange(item),critNote,'damage',extras);
+}
+function renderStats(st){
  const cards=[
   quickCard('HP',fmt(st.HP)),
   quickCard('MP',fmt(st.MP)),
@@ -342,21 +347,21 @@ function renderQuick(result){
   quickCard('magicalBalance',fmt(st.magicalBalance)+'%')
  ];
  if(st.snowShieldPct>0){
-  cards.push(quickCard('effectiveHP',fmt(st.effectiveHP),t('snowShieldNote',{pct:fmt(st.snowShieldPct)}),'activity','stat ehp'));
+  cards.push(quickCard('effectiveHP',fmt(st.effectiveHP),t('snowShieldNote',{pct:fmt(st.snowShieldPct)}),'stat ehp'));
  }
- for(const [key,label] of damageOutputs){
-  const item=result[key];
-  const critNote=hasPhysicalCritical(key)?t('critical',{value:damageRange(item,true)}):'';
-  const extras=[];
-  if(item&&item.hitCount>1){
-   extras.push(t('hitsTotalNote',{hits:fmt(item.hitCount)}));
-  }
-  if(item&&item.expected){
-   extras.push(t('avgNote',{value:fmt(Math.round(item.expected.effective))}));
-  }
-  cards.push(quickCard(label,damageRange(item),critNote,'activity','damage',extras));
- }
- $('quick-results').replaceChildren(...cards);
+ $('stat-results').replaceChildren(...cards);
+}
+/* The headline is the strongest configured physical attack; every result stays in the list. */
+const headlineOrder=['physicalSkillImbue','physicalSkill','normalImbue','normal'];
+function renderResults(result){
+ renderStats(result.stats);
+ const key=headlineOrder.find(k=>result[k])||'normal';
+ $('headline').replaceChildren(damageCard(result,key,key));
+ $('quick-results').replaceChildren(...damageOutputs.map(([k,label])=>damageCard(result,k,label)));
+}
+function clearDamage(){
+ $('headline').replaceChildren();
+ $('quick-results').replaceChildren();
 }
 function column(title,result,selected=false){
  const c=document.createElement('div');c.className='build-col'+(selected?' selected':'');
@@ -383,7 +388,7 @@ const weaponNames={sword:'Bicheon',spear:'Heuksal',bow:'Pacheon'};
 let timer,previousWeapon='bow',previousUsable=usable(),previousLevel=Number($('level').value);
 function rawStats(s){
  H.verify(s);
- renderQuick({stats:H.stats(s)});
+ renderStats(H.stats(s));
 }
 function refreshWeapon(){
  const key=$('weapon').value;
@@ -394,22 +399,23 @@ function update(){
  for(const k of ['physical','imbue','nuke'])$('mastery-'+k).max=$('level').value;
  $('character-ap-heading').textContent=t($('apMode').value==='displayed'?'characterAP':'weaponAP');
  $('ap-source-note').textContent=t($('apMode').value==='displayed'?'cScreen':'tooltip');
- $('ap-demo-note').hidden=$('apMode').value!=='displayed' ||
-  !Object.entries(demoAP).every(([field,value])=>Number($(field).value)===value);
+ const demoInUse=$('apMode').value==='displayed' &&
+  Object.entries(demoAP).every(([field,value])=>Number($(field).value)===value);
+ $('ap-demo-note').hidden=$('example-badge').hidden=!demoInUse;
  for(const k of ['physicalMin','physicalMax','magicalMin','magicalMax'])document.querySelector('label[for="'+k+'"]').textContent=t(k);
  $('reinforcement-fields').hidden=$('apMode').value==='displayed';
  try {
   const s=read(),results=H.compare(s);
-  renderQuick(results.selected);
+  renderResults(results.selected);
   $('comparison').replaceChildren(...(results.fullSTR ? [
     column('fullSTR',results.fullSTR), column('yourBuild',results.selected,true), column('fullINT',results.fullINT)
   ] : [column('yourBuild',results.selected,true), row('comparison','comparisonHelp')]));
   $('error').hidden=!catalogueFailed;
   if(catalogueFailed)$('error').textContent=t('catalogError');
  } catch(e) {
-  $('comparison').replaceChildren();
+  $('comparison').replaceChildren();clearDamage();
   try { rawStats(readStats()); }
-  catch(_) { $('quick-results').replaceChildren(); }
+  catch(_) { $('stat-results').replaceChildren(); }
   $('error').hidden=false;
   $('error').textContent=I.error(e.message);
  }
@@ -457,10 +463,6 @@ $('weapon').addEventListener('change',()=>{
 document.querySelectorAll('[data-ratio]').forEach(button=>button.addEventListener('click',()=>{
  $('strPoints').value=String(Math.round(usable()*Number(button.dataset.ratio)));update();
 }));
-$('open-customize').addEventListener('click',()=>{
- $('customize').open=true;
- $('customize').scrollIntoView({behavior:'smooth',block:'start'});
-});
 $('reset').addEventListener('click',()=>{
  for(const [id,value] of Object.entries(initialValues)){
   const el=$(id);

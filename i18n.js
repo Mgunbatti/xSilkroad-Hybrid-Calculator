@@ -37,12 +37,22 @@
   status.textContent=failed?t('loadingError'):'';status.hidden=!failed;
   return !failed;
  }
+ /* First visit: use the browser's language when we ship it, otherwise English. */
+ function preferred(languages){
+  for(const tag of languages){
+   const base=String(tag).toLowerCase().split('-')[0];
+   const match=Object.keys(locales).find(code=>code.toLowerCase().split('-')[0]===base);
+   if(match)return match;
+  }
+  return 'en';
+ }
  function init(){
   const select=document.getElementById('language');
   for(const [code,label]of Object.entries(locales)){const o=document.createElement('option');o.value=code;o.lang=code;o.textContent=label;select.append(o);}
   const status=document.createElement('p');status.id='language-status';status.setAttribute('role','status');status.hidden=true;select.parentElement.append(status);
   select.addEventListener('change',()=>setLocale(select.value));
-  let saved='en';try{saved=localStorage.getItem('xsilkroad.locale')||'en';}catch(_){}
+  let saved=null;try{saved=localStorage.getItem('xsilkroad.locale');}catch(_){}
+  saved=saved||preferred(navigator.languages||[navigator.language]);
   apply();return setLocale(saved,{persist:false});
  }
  const fieldAliases={Level:'level','Unspent points':'unspentPoints','Allocated STR points':'allocatedSTR','Devil HP/MP rate':'devilRate','physical mastery level':'physicalMastery','imbue mastery level':'imbueMastery','nuke mastery level':'nukeMastery','physical damage bonus':'physicalBonus','magical damage bonus':'magicalBonus','Attack rate':'attackRateField','Target parry':'targetParryField','Critical rate':'critRateField','Target crit resist':'targetCritResistField','Target block rate':'targetBlockRateField','Block ignore':'blockIgnoreField'};
@@ -63,6 +73,6 @@
   // Unexpected internal errors get a localized actionable message, not raw implementation text.
   return locale==='en'?message:t('invalid');
  }
- const api={t,number,direction,error,init,setLocale,locales,get locale(){return locale;},english};
+ const api={t,number,direction,preferred,error,init,setLocale,locales,get locale(){return locale;},english};
  if(typeof module==='object'&&module.exports)module.exports=api;else root.SilkroadI18n=api;
 })(globalThis);

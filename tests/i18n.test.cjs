@@ -14,6 +14,13 @@ test('every shipped locale covers English messages and preserves interpolation p
  assert.equal(I.direction('ar'),'rtl');assert.equal(I.direction('fa'),'rtl');assert.equal(I.direction('tr'),'ltr');
  assert.equal(I.t('available',{available:1,total:3}),'1 points available · 3 earned in total');
 });
+test('first visit follows the browser language and falls back to English',()=>{
+ assert.equal(I.preferred(['tr-TR','en-US']),'tr');
+ assert.equal(I.preferred(['pt-PT']),'pt-BR');
+ assert.equal(I.preferred(['zh-TW']),'zh-CN');
+ assert.equal(I.preferred(['nl-NL','de']),'de');
+ assert.equal(I.preferred(['nl-NL']),'en');
+});
 test('client names use exact catalogue name keys with explicit English and code fallback',()=>{
  assert.equal(N.resolve('SN_SKILL_CH_FIRE_GIGONGTA_E','ignored','en').name,'Cloud Fire force');
  assert.equal(N.resolve('SN_SKILL_CH_FIRE_GIGONGTA_E','ignored','vi').name,'Hỏa Viêm Quyết');

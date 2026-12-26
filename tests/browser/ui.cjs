@@ -33,18 +33,38 @@ test('browser: five results, preserved manual inputs, mastery errors, reset and 
   // First screen: only the main choices and one headline; everything else starts closed.
   for(const id of ['level','weapon','strPoints','physicalSkill-group','imbue-group','headline'])assert.equal(await page.locator('#'+id).isVisible(),true,id);
   for(const id of ['physicalMin','bonusSTR','nuke-group','quick-results','comparison'])assert.equal(await page.locator('#'+id).isVisible(),false,id);
-  await page.waitForFunction(()=>document.querySelector('#physicalSkill-group')?.value==='SKILL_CH_BOW_POWER_D' && document.querySelector('#imbue-group')?.value==='SKILL_CH_FIRE_GIGONGTA_E');
+  await page.waitForFunction(()=>document.querySelector('#physicalSkill-group')?.value==='SKILL_CH_BOW_POWER_C' && document.querySelector('#imbue-group')?.value==='SKILL_CH_FIRE_GIGONGTA_D');
   await page.locator('#customize').evaluate(e=>e.open=true);
   for(const id of ['own-stats','all-damage'])await page.locator('#'+id).evaluate(e=>e.open=true);
-  assert.equal(await page.locator('#physicalMin').inputValue(),'3012');
-  assert.equal(await page.locator('#physicalMax').inputValue(),'3012');
-  assert.equal(await page.locator('#magicalMin').inputValue(),'2638');
-  assert.equal(await page.locator('#magicalMax').inputValue(),'2638');
+  // Attack power follows level, weapon and STR/INT until the visitor types their own.
+  const ap=()=>page.evaluate(()=>['physicalMin','physicalMax','magicalMin','magicalMax'].map(id=>Number(document.getElementById(id).value)));
+  const headline=()=>page.locator('#headline strong').innerText();
+  assert.equal(await page.locator('#apMode').inputValue(),'auto');
+  assert.deepEqual(await ap(),[1840,2383,1154,1503]);
+  assert.equal(await page.locator('#ap-badge').innerText(),'Automatic');
+  assert.match(await page.locator('#ap-note').innerText(),/Lv 72/);
+  assert.equal(await page.locator('#comparison .build-col').count(),3);
+  let before=await headline();
+  await page.locator('[data-ratio="0"]').click();
+  assert.deepEqual(await ap(),[1297,1691,1637,2118]);assert.notEqual(await headline(),before);
+  await page.locator('[data-ratio="1"]').click();
+  for(const weapon of ['sword','blade','spear','glaive']){
+   before=await ap();await page.locator('#weapon').selectOption(weapon);
+   assert.notDeepEqual(await ap(),before,weapon);
+  }
+  await page.locator('#weapon').selectOption('bow');
+  await page.locator('#level').fill('40');
+  await page.waitForFunction(()=>document.querySelector('#ap-note').textContent.includes('Lv 38'));
+  await page.locator('#level').fill('80');
+  await page.waitForFunction(()=>document.querySelector('#physicalMin').value==='1840');
+  // The recorded Lv100 example, entered as C-screen values, still gives the same results.
+  for(const [id,v] of Object.entries({level:100,bonusSTR:26,bonusINT:56,physicalMin:3012,physicalMax:3012,magicalMin:2638,magicalMax:2638}))await page.locator('#'+id).fill(String(v));
+  await page.waitForFunction(()=>document.querySelector('#headline').textContent.includes('33,997'));
+  assert.equal(await page.locator('#ap-badge').innerText(),'Your values');
   assert.equal(await page.locator('#nuke-group').inputValue(),'SKILL_CH_FIRE_GIGONGSUL_F');
   assert.match(await page.locator('#quick-results').innerText(),/Normal \+ Imbue/);
   assert.equal(await page.locator('#error').isVisible(),false);
   assert.match(await page.locator('#headline').innerText(),/Physical Skill \+ Imbue\s+\u2066?33,997 – 38,750/);
-  assert.equal(await page.locator('#example-badge').isVisible(),true);
   assert.equal(await page.locator('#quick-results .damage').count(),6);
   assert.deepEqual(await page.locator('#quick-results .damage>span').allTextContents(),
    ['Normal Attack','Normal + Imbue','Physical Skill','Physical Skill + Imbue','Nuke','Nuke + Imbue']);
@@ -86,7 +106,7 @@ test('browser: five results, preserved manual inputs, mastery errors, reset and 
   await page.locator('#mastery-imbue').fill('52');
   // Every weapon loads one of its own skills, and going back restores the starter.
   await page.locator('#level').fill('100');
-  for(const [weapon,family] of [['sword','SWORD'],['spear','SPEAR'],['bow','BOW']]){
+  for(const [weapon,family] of [['sword','SWORD'],['blade','SWORD'],['spear','SPEAR'],['glaive','SPEAR'],['bow','BOW']]){
    await page.locator('#weapon').selectOption(weapon);
    assert.match(await page.locator('#physicalSkill-group').inputValue(),new RegExp('^SKILL_CH_'+family+'_'));
   }
@@ -123,11 +143,13 @@ test('browser: five results, preserved manual inputs, mastery errors, reset and 
   await page.setViewportSize({width:390,height:844});
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
   await page.screenshot({path:path.join(artifactDir,'hybrid-mobile.png'),fullPage:true});
+  // One tap returns to the automatic attack power; reset restores the whole start state.
+  await page.locator('#back-auto').click();
+  assert.equal(await page.locator('#apMode').inputValue(),'auto');
   await page.locator('#reset').click();
-  assert.equal(await page.locator('#physicalMin').inputValue(),'3012');
-  await page.waitForFunction(()=>document.querySelector('#imbue-group')?.value==='SKILL_CH_FIRE_GIGONGTA_E');
-  assert.equal(await page.locator('#imbue-max').inputValue(),'1520');
-  assert.equal(await page.locator('#mastery-nuke').inputValue(),'100');
+  await page.waitForFunction(()=>document.querySelector('#imbue-group')?.value==='SKILL_CH_FIRE_GIGONGTA_D');
+  await page.waitForFunction(()=>document.querySelector('#physicalMin').value==='1840');
+  assert.equal(await page.locator('#mastery-nuke').inputValue(),'80');
   assert.equal(await page.locator('#error').isVisible(),false);
   assert.deepEqual(errors,[]);
  }finally{await browser.close();await new Promise(resolve=>fixture.server.close(resolve));}
@@ -140,12 +162,13 @@ test('localization: all 16 languages preserve inputs and results; RTL, mobile, n
   const page=await browser.newPage({viewport:{width:1440,height:1000}}),errors=[];
   page.on('pageerror',e=>errors.push(e.message));
   await page.goto(fixture.url);
-  await page.waitForFunction(()=>document.querySelector('#physicalSkill-group').value==='SKILL_CH_BOW_POWER_D');
+  await page.waitForFunction(()=>document.querySelector('#physicalSkill-group').value==='SKILL_CH_BOW_POWER_C');
   await page.locator('#customize').evaluate(e=>e.open=true);
   for(const id of ['own-stats','all-damage'])await page.locator('#'+id).evaluate(e=>e.open=true);
   await page.locator('#physicalSkill-skillLevel').selectOption('2');
   await page.locator('#bonusSTR').fill('31');
-  await page.waitForFunction(()=>HybridEngine.compare(read()).selected.stats.STR===447);
+  await page.waitForFunction(()=>HybridEngine.compare(read()).selected.stats.STR===367);
+  await page.waitForFunction(()=>document.querySelector('#physicalMin').value==='1911');
   const values=()=>page.locator('#hybrid-form input, #hybrid-form select').evaluateAll(es=>es.map(e=>[e.id,e.value]));
   const initial=await values(),result=await page.evaluate(()=>HybridEngine.compare(read()));
   for(const locale of Object.keys(locales)){
@@ -162,7 +185,7 @@ test('localization: all 16 languages preserve inputs and results; RTL, mobile, n
    const label=await page.locator('#physicalSkill-group option:checked').textContent();
    if(locale==='vi')assert.match(label,/Tất Sát/);
    else if(locale==='ko')assert.match(label,/강궁시/);
-   else {assert.match(label,/Strong Bow - Will/);if(locale!=='en')assert.ok(label.includes(pack.englishName));}
+   else {assert.match(label,/Strong Bow - Craft/);if(locale!=='en')assert.ok(label.includes(pack.englishName));}
    for(const width of [1440,390,320]){
     await page.setViewportSize({width,height:900});
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),locale+' overflow at '+width);
@@ -173,15 +196,15 @@ test('localization: all 16 languages preserve inputs and results; RTL, mobile, n
   }
   await page.locator('#language').selectOption('tr');
   await page.waitForFunction(()=>document.documentElement.lang==='tr');
-  await page.locator('#mastery-imbue').fill('101');
+  await page.locator('#mastery-imbue').fill('81');
   await page.waitForFunction(()=>!document.querySelector('#error').hidden);
   assert.match(await page.locator('#error').textContent(),/ustalık seviyesi.*arasında/);
   await page.locator('#language').selectOption('ar');
   await page.waitForFunction(()=>document.documentElement.lang==='ar');
   assert.match(await page.locator('#error').textContent(),/يجب/);
-  await page.locator('#mastery-imbue').fill('100');
+  await page.locator('#mastery-imbue').fill('80');
   await page.locator('#reset').click();
-  await page.waitForFunction(()=>document.querySelector('#physicalSkill-group').value==='SKILL_CH_BOW_POWER_D');
+  await page.waitForFunction(()=>document.querySelector('#physicalSkill-group').value==='SKILL_CH_BOW_POWER_C');
   assert.equal(await page.locator('html').getAttribute('lang'),'ar');
   await page.setViewportSize({width:1440,height:1000});
   await page.screenshot({path:path.join(artifactDir,'i18n-ar-desktop.png'),fullPage:true});

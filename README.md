@@ -4,11 +4,11 @@ Static Chinese STR/INT build calculator with six separate results: normal attack
 
 The first screen holds only level, weapon, STR/INT distribution, physical skill and imbue, next to one large result. Your own extra stats and attack power, the full list of six results, Advanced Settings and the build comparison open on demand.
 
-The UI starts with the explicitly labeled historical Lv100 bow AP example and database-backed starter skills. Replace the example with your own C-screen ranges. Learned mastery **levels** are in Advanced Settings and must not exceed character level; zero means no learned mastery. Changing the normal-attack mastery preserves manual equipment, skill and stat entries.
+The UI starts with a Lv80 bow build and database-backed starter skills. Attack power is automatic by default: the best plain +0 weapon for the level (`weapon-data.js`, degrees 1-8, up to Lv72) combined with the build's STR/INT and weapon mastery. Typing C-screen ranges replaces it, and "Back to automatic" restores it. Learned mastery **levels** are in Advanced Settings and must not exceed character level; zero means no learned mastery. Changing the normal-attack mastery preserves manual equipment, skill and stat entries.
 
 Normal descriptors are Bicheon sword/blade 60%, Heuksal spear/glaive 117%, Pacheon bow 84%. Physical skills and nukes use their own rates. The default historical imbue mapping uses the attacking normal/physical skill rate and applies elemental mastery to magical AP plus imbue AP. The alternative recovered secondary caller requires explicit descriptor secondary percentages; see [the adapter specification](docs/HYBRID_FORMULA.md).
 
-Weapon-tooltip mode estimates AP from weapon values and reinforcement and compares Full STR / Your Build / Full INT. Character-displayed-AP mode accepts the selected build's AP directly; other builds cannot be predicted from that AP alone, so their comparisons are unavailable. Physical displayed AP is never mastered twice. Magical AP in this adapter is the base before the selected elemental mastery.
+Automatic and weapon-tooltip modes estimate AP from weapon values and reinforcement and compare Full STR / Your Build / Full INT. Character-displayed-AP mode accepts the selected build's AP directly; other builds cannot be predicted from that AP alone, so their comparisons are unavailable. Physical displayed AP is never mastered twice. Magical AP in this adapter is the base before the selected elemental mastery.
 
 [Recovered binary formula](docs/DAMAGE_FORMULA.md) · [Validation and known differences](docs/VALIDATION.md)
 

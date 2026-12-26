@@ -50,7 +50,7 @@ function selectStarterSkills(){
 
 function masterFor(k){return Number($('mastery-'+({physicalSkill:'physical',imbue:'imbue',nuke:'nuke'}[k])).value);}
 function listFor(k){
- const family=k==='physicalSkill'?({sword:'SWORD',spear:'SPEAR',bow:'BOW'}[$('weapon').value]):null;
+ const family=k==='physicalSkill'?({sword:'SWORD',blade:'SWORD',spear:'SPEAR',glaive:'SPEAR',bow:'BOW'}[$('weapon').value]):null;
  const C=globalThis.SilkroadSkillCatalog;
  const regular=C.groups(skillDatabase,kindFor[k],family,masterFor(k));
  if(k!=='nuke')return regular;
@@ -161,11 +161,10 @@ function field(parent,id,label,value,min=0,step='any'){
   Object.assign(input,{id,type:'number',value:value===null?'':String(value),min:String(min),step,required:true});
   wrap.append(lab,input);parent.append(wrap);
 }
-const demoAP={physicalMin:3012,physicalMax:3012,magicalMin:2638,magicalMax:2638};
 for (const [key,label] of [
  ['physicalMin','physicalMin'],['physicalMax','physicalMax'],
  ['magicalMin','magicalMin'],['magicalMax','magicalMax']
-]) field($('weapon-fields'),key,label,demoAP[key]);
+]) field($('weapon-fields'),key,label,0);
 for (const [key,label] of [
  ['physicalReinforceMin','physicalReinforceMin'],['physicalReinforceMax','physicalReinforceMax'],
  ['magicalReinforceMin','magicalReinforceMin'],['magicalReinforceMax','magicalReinforceMax']
@@ -237,6 +236,25 @@ function refreshPassiveBadges(){
  $('badge-snowShield').textContent=snow?fmt(snow)+'% MP':'';
  $('badge-bowHR').textContent=bowHR?'+'+fmt(bowHR)+' AR':'';
 }
+const apFields=['physicalMin','physicalMax','magicalMin','magicalMax'];
+const reinforceFields=['physicalReinforceMin','physicalReinforceMax','magicalReinforceMin','magicalReinforceMax'];
+function autoWeapon(){
+ return globalThis.SilkroadWeapons.best($('weapon').value,Number($('level').value));
+}
+/* Keep the C-screen fields showing the automatic values, so editing starts from them. */
+function showAutoAP(ap){
+ const values=[...ap.physical,...ap.magical];
+ apFields.forEach((k,i)=>{$(k).value=String(Math.round(values[i]));});
+}
+function refreshApState(){
+ const mode=$('apMode').value,auto=mode==='auto',w=auto?autoWeapon():null;
+ $('ap-badge').textContent=t(auto?'badgeAuto':'badgeManual');
+ $('ap-badge').classList.toggle('manual',!auto);
+ $('back-auto').hidden=auto;
+ const W=globalThis.SilkroadWeapons;
+ $('ap-note').textContent=mode==='tooltip'?'':!auto?t('manualNote'):!w?'':
+  t(Number($('level').value)>=W.nextWeaponLevel?'autoCapNote':'autoNote',{level:fmt(w.requiredLevel)});
+}
 function read(){
  const s=H.defaults();
  const val=id=>{const input=$(id);return input.value.trim()===''?null:input.valueAsNumber;};
@@ -248,8 +266,15 @@ function read(){
  s.weapon.key=$('weapon').value;s.weapon.apMode=$('apMode').value;
  for(const k of ['physical','imbue','nuke'])s.masteries[k]=val('mastery-'+k);
  s.imbue.mode=$('imbueMode').value;
- s.weapon.basicPercent=({sword:60,spear:117,bow:84})[s.weapon.key];
+ s.weapon.basicPercent=globalThis.DamageEngine.basicSkills[s.weapon.key];
  for(const k of ['physicalMin','physicalMax','magicalMin','magicalMax','physicalReinforceMin','physicalReinforceMax','magicalReinforceMin','magicalReinforceMax'])s.weapon[k]=val(k);
+ if(s.weapon.apMode==='auto'){
+  // A plain weapon plus this build's STR/INT and mastery, through the engine's own tooltip mode.
+  const w=autoWeapon();
+  if(!w)throw new Error('Level must be between 1 and 255.');
+  s.weapon.apMode='tooltip';
+  for(const k of [...apFields,...reinforceFields])s.weapon[k]=w[k];
+ }
  for(const k of ['physicalSkill','imbue','nuke']){
    for(const f of ['min','max','rate'])s[k][f]=val(k+'-'+f);
    s[k].enabled=['min','max','rate'].every(f=>s[k][f]!==null);
@@ -375,8 +400,8 @@ function column(title,result,selected=false){
  if(st.snowShieldPct>0)c.append(row('effectiveHP',fmt(st.effectiveHP)));
  c.append(row('physicalBalance',fmt(st.physicalBalance)+'%'));
  c.append(row('magicalBalance',fmt(st.magicalBalance)+'%'));
- c.append(row(($('apMode').value==='tooltip'?t('estimated',{label:t('physicalAP')}):t('physicalAP')),ap?ap.physical.map(fmt).join(' – '):'—'));
- c.append(row(($('apMode').value==='tooltip'?t('estimated',{label:t('magicalAP')}):t('magicalAP')),ap?ap.magical.map(fmt).join(' – '):'—'));
+ c.append(row(($('apMode').value!=='displayed'?t('estimated',{label:t('physicalAP')}):t('physicalAP')),ap?ap.physical.map(fmt).join(' – '):'—'));
+ c.append(row(($('apMode').value!=='displayed'?t('estimated',{label:t('magicalAP')}):t('magicalAP')),ap?ap.magical.map(fmt).join(' – '):'—'));
  for(const [key,label] of damageOutputs){
   const item=result[key];
   const note=item&&item.hitCount>1?t('hitsTotalNote',{hits:fmt(item.hitCount)}):'';
@@ -386,8 +411,8 @@ function column(title,result,selected=false){
  return c;
 }
 
-const weaponNames={sword:'Bicheon',spear:'Heuksal',bow:'Pacheon'};
-let timer,previousWeapon='bow',previousUsable=usable(),previousLevel=Number($('level').value);
+const weaponNames={sword:'Bicheon',blade:'Bicheon',spear:'Heuksal',glaive:'Heuksal',bow:'Pacheon'};
+let timer,previousMode='auto',previousWeapon='bow',previousUsable=usable(),previousLevel=Number($('level').value);
 function rawStats(s){
  H.verify(s);
  renderStats(H.stats(s));
@@ -399,15 +424,14 @@ function refreshWeapon(){
 function update(){
  clearTimeout(timer);syncPoints();refreshWeapon();refreshSkillSelectors();refreshPassiveBadges();
  for(const k of ['physical','imbue','nuke'])$('mastery-'+k).max=$('level').value;
- $('character-ap-heading').textContent=t($('apMode').value==='displayed'?'characterAP':'weaponAP');
- $('ap-source-note').textContent=t($('apMode').value==='displayed'?'cScreen':'tooltip');
- const demoInUse=$('apMode').value==='displayed' &&
-  Object.entries(demoAP).every(([field,value])=>Number($(field).value)===value);
- $('ap-demo-note').hidden=$('example-badge').hidden=!demoInUse;
+ $('character-ap-heading').textContent=t($('apMode').value==='tooltip'?'weaponAP':'characterAP');
+ $('ap-source-note').textContent=t($('apMode').value==='tooltip'?'tooltip':'cScreen');
+ refreshApState();
  for(const k of ['physicalMin','physicalMax','magicalMin','magicalMax'])document.querySelector('label[for="'+k+'"]').textContent=t(k);
- $('reinforcement-fields').hidden=$('apMode').value==='displayed';
+ $('reinforcement-fields').hidden=$('apMode').value!=='tooltip';
  try {
   const s=read(),results=H.compare(s);
+  if($('apMode').value==='auto')showAutoAP(results.selected.ap);
   renderResults(results.selected);
   $('comparison').replaceChildren(...(results.fullSTR ? [
     column('fullSTR',results.fullSTR), column('yourBuild',results.selected,true), column('fullINT',results.fullINT)
@@ -434,6 +458,15 @@ function readStats(){
 function selectWeapon(key){previousWeapon=key;refreshWeapon();}
 $('hybrid-form').addEventListener('submit',e=>e.preventDefault());
 $('hybrid-form').addEventListener('input',e=>{
+ // Typing an attack power means the visitor's own C-screen values from now on.
+ if(apFields.includes(e.target.id)&&$('apMode').value==='auto')$('apMode').value=previousMode='displayed';
+ if(e.target.id==='apMode'){
+  if(e.target.value==='tooltip'&&previousMode==='auto'){
+   const w=autoWeapon();
+   if(w)for(const k of [...apFields,...reinforceFields])$(k).value=String(w[k]);
+  }
+  previousMode=e.target.value;
+ }
  if(e.target.id==='level'||e.target.id==='unspentPoints'||e.target.id==='maxLevelReached'){
   if(e.target.id==='level'){
    const currentLevel=Number(e.target.value);
@@ -465,15 +498,18 @@ $('weapon').addEventListener('change',()=>{
 document.querySelectorAll('[data-ratio]').forEach(button=>button.addEventListener('click',()=>{
  $('strPoints').value=String(Math.round(usable()*Number(button.dataset.ratio)));update();
 }));
+$('back-auto').addEventListener('click',()=>{$('apMode').value=previousMode='auto';update();});
 $('reset').addEventListener('click',()=>{
  for(const [id,value] of Object.entries(initialValues)){
   const el=$(id);
   if(el.type==='checkbox')el.checked=value;else el.value=value;
  }
- previousWeapon='bow';
+ previousWeapon='bow';previousMode='auto';
  previousUsable=usable();previousLevel=Number($('level').value);
  for(const k of Object.keys(autoSeries))autoSeries[k]=true;
  applyStarterSkills=true;
+ // The slider clamps to its current maximum, so widen it before restoring the points.
+ $('strPoints').max=String(usable());$('strPoints').value=initialValues.strPoints;
  syncPoints();switchSkillProfile();
 });
 globalThis.addEventListener('languagechange',()=>update());

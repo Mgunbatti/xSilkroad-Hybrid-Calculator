@@ -42,8 +42,8 @@
   "maxLevelReached": "Level tertinggi yang dicapai",
   "physicalSkill": "Skill fisik",
   "nukeTitle": "Nuke / Skill sihir",
-  "target": "Target · Manyang",
-  "targetHelp": "Manyang level 1 dipilih secara bawaan. Ubah nilai untuk target lain.",
+  "target": "Target",
+  "targetHelp": "Pencuri Lv 74 sudah dipilih. Ubah nilai ini untuk target lain.",
   "compare": "Bandingkan STR penuh / Buildmu / INT penuh",
   "compareNote": "Tampilan berdampingan opsional",
   "disclaimer": "AP tooltip senjata adalah perkiraan.",
@@ -153,5 +153,9 @@
   "autoNote": "Attack power dihitung untuk senjata biasa +0 (Lv {level}). Untuk senjatamu, masukkan attack power.",
   "autoCapNote": "Data senjata berakhir di Lv {level}, jadi senjata asli di levelmu lebih kuat. Masukkan attack power untuk damage yang tepat.",
   "manualNote": "Attack power kamu dipakai. Perbarui jika level, senjata, atau STR/INT berubah.",
-  "backAuto": "Kembali ke otomatis"
+  "backAuto": "Kembali ke otomatis",
+  "averageHit": "{label} · rata-rata pukulan",
+  "rangeNote": "Terendah – tertinggi: {value}",
+  "critAvgNote": "Rata-rata critical: {value}",
+  "targetName": "Pencuri"
 }

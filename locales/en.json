@@ -42,8 +42,8 @@
   "maxLevelReached": "Maximum level reached",
   "physicalSkill": "Physical Skill",
   "nukeTitle": "Nuke / Magical Skill",
-  "target": "Target · Manyang",
-  "targetHelp": "Manyang Lv1 is preselected. You can change these values for another target.",
+  "target": "Target",
+  "targetHelp": "A Lv 74 thief is preselected. Change these values for another target.",
   "compare": "Compare Full STR / Your Build / Full INT",
   "compareNote": "Optional side-by-side view",
   "disclaimer": "Weapon tooltip AP is estimated.",
@@ -153,5 +153,9 @@
   "autoNote": "Attack power is calculated for a plain +0 weapon (Lv {level}). For your own weapon, enter your attack power.",
   "autoCapNote": "Weapon data ends at Lv {level}, so a real weapon at your level hits harder. Enter your attack power for exact damage.",
   "manualNote": "Your attack power is used. Update it if you change level, weapon or STR/INT.",
-  "backAuto": "Back to automatic"
+  "backAuto": "Back to automatic",
+  "averageHit": "{label} · average hit",
+  "rangeNote": "Lowest – highest: {value}",
+  "critAvgNote": "Critical average: {value}",
+  "targetName": "Thief"
 }

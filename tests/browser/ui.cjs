@@ -36,6 +36,14 @@ test('browser: five results, preserved manual inputs, mastery errors, reset and 
   await page.waitForFunction(()=>document.querySelector('#physicalSkill-group')?.value==='SKILL_CH_BOW_POWER_C' && document.querySelector('#imbue-group')?.value==='SKILL_CH_FIRE_GIGONGTA_D');
   await page.locator('#customize').evaluate(e=>e.open=true);
   for(const id of ['own-stats','all-damage'])await page.locator('#'+id).evaluate(e=>e.open=true);
+  // Opens on the published example: Lv80 plain bow, fire imbue, Lv74 thief.
+  assert.match(await page.locator('#headline').innerText(),/Physical Skill \+ Imbue · average hit/);
+  for(const [ratio,hit,crit,hp] of [['0','8,313','9,96','4,732'],['.5','6,486','9,432','10,420'],['1','5,842','10,415','16,060']]){
+   await page.locator('[data-ratio="'+ratio+'"]').click();
+   assert.equal(await page.locator('#headline strong').innerText(),hit);
+   assert.ok((await page.locator('#headline').innerText()).includes(crit));
+   assert.ok((await page.locator('#stat-results').innerText()).includes(hp));
+  }
   // Attack power follows level, weapon and STR/INT until the visitor types their own.
   const ap=()=>page.evaluate(()=>['physicalMin','physicalMax','magicalMin','magicalMax'].map(id=>Number(document.getElementById(id).value)));
   const headline=()=>page.locator('#headline strong').innerText();
@@ -57,6 +65,7 @@ test('browser: five results, preserved manual inputs, mastery errors, reset and 
   await page.waitForFunction(()=>document.querySelector('#ap-note').textContent.includes('Lv 38'));
   await page.locator('#level').fill('80');
   await page.waitForFunction(()=>document.querySelector('#physicalMin').value==='1840');
+  for(const [id,v] of Object.entries({targetLevel:1,physicalDefense:7,magicalDefense:10,physicalAbsorption:1,magicalAbsorption:1}))await page.locator('#'+id).fill(String(v));
   // The recorded Lv100 example, entered as C-screen values, still gives the same results.
   for(const [id,v] of Object.entries({level:100,bonusSTR:26,bonusINT:56,physicalMin:3012,physicalMax:3012,magicalMin:2638,magicalMax:2638}))await page.locator('#'+id).fill(String(v));
   await page.waitForFunction(()=>document.querySelector('#headline').textContent.includes('33,997'));
@@ -64,7 +73,6 @@ test('browser: five results, preserved manual inputs, mastery errors, reset and 
   assert.equal(await page.locator('#nuke-group').inputValue(),'SKILL_CH_FIRE_GIGONGSUL_F');
   assert.match(await page.locator('#quick-results').innerText(),/Normal \+ Imbue/);
   assert.equal(await page.locator('#error').isVisible(),false);
-  assert.match(await page.locator('#headline').innerText(),/Physical Skill \+ Imbue\s+\u2066?33,997 – 38,750/);
   assert.equal(await page.locator('#quick-results .damage').count(),6);
   assert.deepEqual(await page.locator('#quick-results .damage>span').allTextContents(),
    ['Normal Attack','Normal + Imbue','Physical Skill','Physical Skill + Imbue','Nuke','Nuke + Imbue']);

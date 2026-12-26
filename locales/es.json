@@ -42,8 +42,8 @@
   "maxLevelReached": "Nivel máximo alcanzado",
   "physicalSkill": "Habilidad física",
   "nukeTitle": "Nuke / Habilidad mágica",
-  "target": "Objetivo · Manyang",
-  "targetHelp": "Manyang nivel 1 está preseleccionado. Puedes cambiar estos valores para otro objetivo.",
+  "target": "Objetivo",
+  "targetHelp": "Hay un ladrón Nv. 74 preseleccionado. Cambia estos valores para otro objetivo.",
   "compare": "Comparar STR puro / Tu build / INT puro",
   "compareNote": "Vista paralela opcional",
   "disclaimer": "El AP de la descripción del arma es estimado.",
@@ -153,5 +153,9 @@
   "autoNote": "Poder de ataque calculado para un arma común +0 (Nv. {level}). Para tu arma, introduce tu poder de ataque.",
   "autoCapNote": "Los datos de armas llegan al Nv. {level}; un arma real de tu nivel pega más fuerte. Introduce tu poder de ataque para el daño exacto.",
   "manualNote": "Se usa tu poder de ataque. Actualízalo si cambias nivel, arma o STR/INT.",
-  "backAuto": "Volver a automático"
+  "backAuto": "Volver a automático",
+  "averageHit": "{label} · golpe medio",
+  "rangeNote": "Mínimo – máximo: {value}",
+  "critAvgNote": "Media crítica: {value}",
+  "targetName": "Ladrón"
 }

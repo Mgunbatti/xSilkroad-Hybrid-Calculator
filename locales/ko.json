@@ -42,8 +42,8 @@
   "maxLevelReached": "최고 도달 레벨",
   "physicalSkill": "물리 스킬",
   "nukeTitle": "누크 / 마법 스킬",
-  "target": "대상 · Manyang",
-  "targetHelp": "Manyang 1레벨이 기본 선택입니다. 다른 대상의 값으로 변경할 수 있습니다.",
+  "target": "대상",
+  "targetHelp": "레벨 74 도적이 기본으로 선택되어 있습니다. 다른 대상은 값을 바꾸세요.",
   "compare": "올 STR / 내 빌드 / 올 INT 비교",
   "compareNote": "나란히 비교 (선택)",
   "disclaimer": "무기 툴팁 AP는 추정값입니다.",
@@ -153,5 +153,9 @@
   "autoNote": "공격력은 일반 +0 무기(레벨 {level}) 기준으로 계산됩니다. 내 무기는 공격력을 직접 입력하세요.",
   "autoCapNote": "무기 데이터는 레벨 {level}까지라서 실제 해당 레벨 무기는 더 강합니다. 정확한 피해는 공격력을 입력하세요.",
   "manualNote": "입력한 공격력을 사용 중입니다. 레벨, 무기, STR/INT를 바꾸면 함께 수정하세요.",
-  "backAuto": "자동으로 되돌리기"
+  "backAuto": "자동으로 되돌리기",
+  "averageHit": "{label} · 평균 피해",
+  "rangeNote": "최소 – 최대: {value}",
+  "critAvgNote": "치명타 평균: {value}",
+  "targetName": "도적"
 }

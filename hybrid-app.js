@@ -174,10 +174,12 @@ for (const [key] of [['physicalSkill'],['imbue'],['nuke']]) {
  for(const [fieldName,caption] of [['min','skillMin'],['max','skillMax'],['rate','skillRate']])
    field($(key+'-fields'),key+'-'+fieldName,caption,x[fieldName],0,'any');
 }
+// The Lv74 thief used in the published build comparison.
+const exampleTarget={level:74,defense:[667,1067],absorption:74};
 for(const [key,label,value] of [
- ['targetLevel','targetLevel',1],
- ['physicalDefense','physicalDefense',7],['magicalDefense','magicalDefense',10],
- ['physicalAbsorption','physicalAbsorption',1],['magicalAbsorption','magicalAbsorption',1],
+ ['targetLevel','targetLevel',exampleTarget.level],
+ ['physicalDefense','physicalDefense',exampleTarget.defense[0]],['magicalDefense','magicalDefense',exampleTarget.defense[1]],
+ ['physicalAbsorption','physicalAbsorption',exampleTarget.absorption],['magicalAbsorption','magicalAbsorption',exampleTarget.absorption],
  ['physicalBonus','physicalBonus',0],['magicalBonus','magicalBonus',0],
  ['attackRate','attackRateField',100],['targetParry','targetParryField',100],
  ['critRate','critRateField',0],['targetCritResist','targetCritResistField',0],
@@ -366,6 +368,15 @@ function damageCard(result,key,label){
  if(item&&item.expected)extras.push(t(hasPhysicalCritical(key)?'avgCritNote':'avgNote',{value:fmt(Math.round(item.expected.effective))}));
  return quickCard(label,damageRange(item),critNote,'damage',extras);
 }
+/* One number to compare builds with: the average landed non-critical hit. */
+function headlineCard(result,key){
+ const item=result[key];
+ if(!item)return damageCard(result,key,key);
+ const average=n=>fmt(Math.round(n));
+ return quickCard(t('averageHit',{label:t(key)}),average(item.expected.normal),
+  t('rangeNote',{value:damageRange(item)}),'damage',
+  [t('critAvgNote',{value:average(item.expected.critical)})]);
+}
 function renderStats(st){
  const cards=[
   quickCard('HP',fmt(st.HP)),
@@ -383,7 +394,7 @@ const headlineOrder=['physicalSkillImbue','physicalSkill','normalImbue','normal'
 function renderResults(result){
  renderStats(result.stats);
  const key=headlineOrder.find(k=>result[k])||'normal';
- $('headline').replaceChildren(damageCard(result,key,key));
+ $('headline').replaceChildren(headlineCard(result,key));
  $('quick-results').replaceChildren(...damageOutputs.map(([k,label])=>damageCard(result,k,label)));
 }
 function clearDamage(){
@@ -417,9 +428,12 @@ function rawStats(s){
  H.verify(s);
  renderStats(H.stats(s));
 }
+function isExampleTarget(){
+ return ['targetLevel','physicalDefense','magicalDefense','physicalAbsorption','magicalAbsorption'].every(id=>$(id).value===initialValues[id]);
+}
 function refreshWeapon(){
  const key=$('weapon').value;
- $('setup-label').textContent=weaponNames[key]+' · '+(Number($('targetLevel').value)===1?'Manyang · ':'')+t('targetSummary',{level:fmt($('targetLevel').value)});
+ $('setup-label').textContent=weaponNames[key]+' · '+(isExampleTarget()?t('targetName')+' · ':'')+t('targetSummary',{level:fmt($('targetLevel').value)});
 }
 function update(){
  clearTimeout(timer);syncPoints();refreshWeapon();refreshSkillSelectors();refreshPassiveBadges();

@@ -42,8 +42,8 @@
   "maxLevelReached": "Cấp cao nhất đã đạt",
   "physicalSkill": "Kỹ năng vật lý",
   "nukeTitle": "Nuke / Kỹ năng phép",
-  "target": "Mục tiêu · Manyang",
-  "targetHelp": "Mặc định chọn Manyang cấp 1. Bạn có thể đổi giá trị cho mục tiêu khác.",
+  "target": "Mục tiêu",
+  "targetHelp": "Đã chọn sẵn đạo tặc cấp 74. Thay các giá trị này cho mục tiêu khác.",
   "compare": "So sánh thuần STR / Build của bạn / Thuần INT",
   "compareNote": "Chế độ đối chiếu tùy chọn",
   "disclaimer": "AP tính từ thông số vũ khí là ước tính.",
@@ -153,5 +153,9 @@
   "autoNote": "Lực tấn công tính theo vũ khí thường +0 (cấp {level}). Với vũ khí của bạn, hãy nhập lực tấn công.",
   "autoCapNote": "Dữ liệu vũ khí dừng ở cấp {level}, nên vũ khí thật ở cấp của bạn mạnh hơn. Nhập lực tấn công để có sát thương chính xác.",
   "manualNote": "Đang dùng lực tấn công của bạn. Hãy cập nhật khi đổi cấp, vũ khí hoặc STR/INT.",
-  "backAuto": "Quay lại tự động"
+  "backAuto": "Quay lại tự động",
+  "averageHit": "{label} · đòn trung bình",
+  "rangeNote": "Thấp nhất – cao nhất: {value}",
+  "critAvgNote": "Chí mạng trung bình: {value}",
+  "targetName": "Đạo tặc"
 }

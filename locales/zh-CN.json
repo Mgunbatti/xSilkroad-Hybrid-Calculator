@@ -42,8 +42,8 @@
   "maxLevelReached": "曾达到的最高等级",
   "physicalSkill": "物理技能",
   "nukeTitle": "Nuke / 魔法技能",
-  "target": "目标 · Manyang",
-  "targetHelp": "默认选择 1 级 Manyang。可修改数值来计算其他目标。",
+  "target": "目标",
+  "targetHelp": "已预选等级 74 的盗贼。如需其他目标，请修改这些数值。",
   "compare": "比较全 STR / 我的配点 / 全 INT",
   "compareNote": "可选并排视图",
   "disclaimer": "武器提示 AP 为估算值。",
@@ -153,5 +153,9 @@
   "autoNote": "攻击力按普通 +0 武器（等级 {level}）计算。若使用自己的武器，请输入攻击力。",
   "autoCapNote": "武器数据截至等级 {level}，你这一等级的真实武器伤害更高。请输入攻击力以获得准确伤害。",
   "manualNote": "正在使用你输入的攻击力。更改等级、武器或 STR/INT 后请同步更新。",
-  "backAuto": "恢复自动"
+  "backAuto": "恢复自动",
+  "averageHit": "{label} · 平均伤害",
+  "rangeNote": "最低 – 最高：{value}",
+  "critAvgNote": "暴击平均：{value}",
+  "targetName": "盗贼"
 }

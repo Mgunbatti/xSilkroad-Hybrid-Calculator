@@ -42,8 +42,8 @@
   "maxLevelReached": "Nivelul maxim atins",
   "physicalSkill": "Abilitate fizică",
   "nukeTitle": "Nuke / Abilitate magică",
-  "target": "Țintă · Manyang",
-  "targetHelp": "Manyang nivel 1 este preselectat. Poți schimba valorile pentru altă țintă.",
+  "target": "Țintă",
+  "targetHelp": "Un hoț Nv. 74 este preselectat. Schimbă valorile pentru altă țintă.",
   "compare": "Compară STR complet / Buildul tău / INT complet",
   "compareNote": "Vizualizare comparativă opțională",
   "disclaimer": "AP din descrierea armei este estimat.",
@@ -153,5 +153,9 @@
   "autoNote": "Puterea de atac este calculată pentru o armă simplă +0 (Nv. {level}). Pentru arma ta, introdu puterea ta de atac.",
   "autoCapNote": "Datele armelor se opresc la Nv. {level}, deci o armă reală de nivelul tău lovește mai tare. Introdu puterea de atac pentru daune exacte.",
   "manualNote": "Se folosește puterea ta de atac. Actualizeaz-o dacă schimbi nivelul, arma sau STR/INT.",
-  "backAuto": "Înapoi la automat"
+  "backAuto": "Înapoi la automat",
+  "averageHit": "{label} · lovitură medie",
+  "rangeNote": "Minim – maxim: {value}",
+  "critAvgNote": "Medie critică: {value}",
+  "targetName": "Hoț"
 }

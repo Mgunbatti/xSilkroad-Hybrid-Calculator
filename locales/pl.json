@@ -42,8 +42,8 @@
   "maxLevelReached": "Najwyższy osiągnięty poziom",
   "physicalSkill": "Umiejętność fizyczna",
   "nukeTitle": "Nuke / Umiejętność magiczna",
-  "target": "Cel · Manyang",
-  "targetHelp": "Domyślnie wybrano Manyang na poziomie 1. Możesz zmienić wartości dla innego celu.",
+  "target": "Cel",
+  "targetHelp": "Domyślnie wybrany jest złodziej na poz. 74. Zmień te wartości dla innego celu.",
   "compare": "Porównaj pełne STR / Twój build / Pełne INT",
   "compareNote": "Opcjonalny widok obok siebie",
   "disclaimer": "AP z opisu broni jest szacowane.",
@@ -153,5 +153,9 @@
   "autoNote": "Siła ataku obliczona dla zwykłej broni +0 (poz. {level}). Dla swojej broni wpisz swoją siłę ataku.",
   "autoCapNote": "Dane broni kończą się na poz. {level}, więc prawdziwa broń na twoim poziomie bije mocniej. Wpisz siłę ataku, by poznać dokładne obrażenia.",
   "manualNote": "Używana jest twoja siła ataku. Zaktualizuj ją po zmianie poziomu, broni lub STR/INT.",
-  "backAuto": "Wróć do automatycznej"
+  "backAuto": "Wróć do automatycznej",
+  "averageHit": "{label} · średni cios",
+  "rangeNote": "Najniższy – najwyższy: {value}",
+  "critAvgNote": "Średni krytyk: {value}",
+  "targetName": "Złodziej"
 }

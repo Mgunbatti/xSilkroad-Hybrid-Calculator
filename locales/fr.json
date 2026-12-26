@@ -42,8 +42,8 @@
   "maxLevelReached": "Niveau maximal atteint",
   "physicalSkill": "Compétence physique",
   "nukeTitle": "Nuke / Compétence magique",
-  "target": "Cible · Manyang",
-  "targetHelp": "Manyang niveau 1 est présélectionné. Modifiez ces valeurs pour une autre cible.",
+  "target": "Cible",
+  "targetHelp": "Un voleur Niv. 74 est présélectionné. Modifiez ces valeurs pour une autre cible.",
   "compare": "Comparer tout STR / Votre build / Tout INT",
   "compareNote": "Vue côte à côte facultative",
   "disclaimer": "L’AP de l’infobulle d’arme est estimée.",
@@ -153,5 +153,9 @@
   "autoNote": "Puissance d’attaque calculée pour une arme ordinaire +0 (Niv. {level}). Pour votre arme, saisissez votre puissance d’attaque.",
   "autoCapNote": "Les données d’armes s’arrêtent au Niv. {level} : une vraie arme de votre niveau frappe plus fort. Saisissez votre puissance d’attaque pour des dégâts exacts.",
   "manualNote": "Votre puissance d’attaque est utilisée. Mettez-la à jour si vous changez de niveau, d’arme ou de STR/INT.",
-  "backAuto": "Revenir à l’automatique"
+  "backAuto": "Revenir à l’automatique",
+  "averageHit": "{label} · coup moyen",
+  "rangeNote": "Minimum – maximum : {value}",
+  "critAvgNote": "Moyenne critique : {value}",
+  "targetName": "Voleur"
 }

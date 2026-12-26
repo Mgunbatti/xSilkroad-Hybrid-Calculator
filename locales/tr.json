@@ -42,8 +42,8 @@
   "maxLevelReached": "Ulaşılan en yüksek seviye",
   "physicalSkill": "Fiziksel skill",
   "nukeTitle": "Nuke / Büyüsel skill",
-  "target": "Hedef · Manyang",
-  "targetHelp": "Manyang Sv1 hazır seçili. Başka bir hedef için bu değerleri değiştirebilirsin.",
+  "target": "Hedef",
+  "targetHelp": "Sv 74 hırsız hazır seçili. Başka bir hedef için bu değerleri değiştir.",
   "compare": "Tam STR / Buildin / Tam INT karşılaştır",
   "compareNote": "İsteğe bağlı yan yana görünüm",
   "disclaimer": "Silah bilgisinden hesaplanan AP tahminidir.",
@@ -153,5 +153,9 @@
   "autoNote": "Saldırı gücü düz +0 silaha göre hesaplandı (Sv {level}). Kendi silahın için saldırı gücünü gir.",
   "autoCapNote": "Silah verisi Sv {level} ile bitiyor, senin seviyendeki gerçek silah daha sert vurur. Tam hasar için saldırı gücünü gir.",
   "manualNote": "Senin saldırı gücün kullanılıyor. Seviye, silah ya da STR/INT değişirse onu da güncelle.",
-  "backAuto": "Otomatiğe dön"
+  "backAuto": "Otomatiğe dön",
+  "averageHit": "{label} · ortalama vuruş",
+  "rangeNote": "En düşük – en yüksek: {value}",
+  "critAvgNote": "Kritik ortalaması: {value}",
+  "targetName": "Hırsız"
 }

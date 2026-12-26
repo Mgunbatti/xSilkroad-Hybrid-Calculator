@@ -42,8 +42,8 @@
   "maxLevelReached": "Höchstes erreichtes Level",
   "physicalSkill": "Physische Fertigkeit",
   "nukeTitle": "Nuke / Magische Fertigkeit",
-  "target": "Ziel · Manyang",
-  "targetHelp": "Manyang Level 1 ist vorausgewählt. Für ein anderes Ziel kannst du die Werte ändern.",
+  "target": "Ziel",
+  "targetHelp": "Ein Dieb der Stufe 74 ist voreingestellt. Ändere die Werte für ein anderes Ziel.",
   "compare": "Voll STR / Dein Build / Voll INT vergleichen",
   "compareNote": "Optionale Vergleichsansicht",
   "disclaimer": "AP aus dem Waffen-Tooltip ist geschätzt.",
@@ -153,5 +153,9 @@
   "autoNote": "Angriffskraft für eine einfache +0-Waffe berechnet (Stufe {level}). Für deine Waffe gib deine Angriffskraft ein.",
   "autoCapNote": "Die Waffendaten enden bei Stufe {level}, eine echte Waffe deiner Stufe trifft härter. Gib für genauen Schaden deine Angriffskraft ein.",
   "manualNote": "Deine Angriffskraft wird verwendet. Passe sie an, wenn du Stufe, Waffe oder STR/INT änderst.",
-  "backAuto": "Zurück zu automatisch"
+  "backAuto": "Zurück zu automatisch",
+  "averageHit": "{label} · Durchschnittstreffer",
+  "rangeNote": "Niedrigster – höchster: {value}",
+  "critAvgNote": "Krit-Durchschnitt: {value}",
+  "targetName": "Dieb"
 }

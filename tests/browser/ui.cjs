@@ -84,6 +84,14 @@ test('browser: five results, preserved manual inputs, mastery errors, reset and 
   assert.equal(await page.locator('#mastery-imbue').inputValue(),'40');
   await page.locator('#level').fill('52');
   await page.locator('#mastery-imbue').fill('52');
+  // Every weapon loads one of its own skills, and going back restores the starter.
+  await page.locator('#level').fill('100');
+  for(const [weapon,family] of [['sword','SWORD'],['spear','SPEAR'],['bow','BOW']]){
+   await page.locator('#weapon').selectOption(weapon);
+   assert.match(await page.locator('#physicalSkill-group').inputValue(),new RegExp('^SKILL_CH_'+family+'_'));
+  }
+  assert.equal(await page.locator('#physicalSkill-group').inputValue(),'SKILL_CH_BOW_POWER_D');
+  await page.locator('#level').fill('52');
   await page.locator('[data-ratio="1"]').click();
   await page.locator('#apMode').selectOption('displayed');
   await page.locator('#weapon').selectOption('spear');

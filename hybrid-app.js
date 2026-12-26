@@ -38,6 +38,8 @@ function pickEligibleFamilyGroup(k,preferred){
 }
 function selectStarterSkills(){
  if(!skillDatabase)return;
+ // Rebuild the lists first: the new weapon's skills are not options yet.
+ refreshSkillSelectors();
  for(const [k,preferred] of Object.entries(starterSeries)){
   if(!autoSeries[k])continue;
   const selection=pickEligibleFamilyGroup(k,preferred);

@@ -120,9 +120,9 @@ test('vSRO 1.188 Devil Spirit (hpna/mpna) does NOT multiply flat extraHP/cheolsa
  assert.equal(delevel.totalPoints,297);
  assert.ok(delevel.HP < lv100.HP);
 
- // Snow Shield EHP = trunc(min(HP / (1 - a), HP + MP))
+ // Snow Shield EHP = trunc(min(HP / (1 - a), HP + MP / 1.5)): absorbing one point of damage costs 1.5 MP
  const snow=H.stats({...s,passives:{...s.passives,snowShieldPct:60}});
- assert.equal(snow.effectiveHP,Math.trunc(Math.min(snow.HP/0.4,snow.HP+snow.MP)));
+ assert.equal(snow.effectiveHP,Math.trunc(Math.min(snow.HP/0.4,snow.HP+snow.MP/1.5)));
  assert.ok(snow.effectiveHP > snow.HP);
 });
 

@@ -11,6 +11,8 @@
   if (!Damage) throw new Error('Load engine.js before hybrid-engine.js.');
 
   const f32 = Math.fround;
+  // Snow Shield ('dgmp'): each point of damage it takes over costs 1.5 MP.
+  const SHIELD_MP_PER_DAMAGE = 1.5;
   const clamp = (x, lo, hi) => Math.max(lo, Math.min(hi, x));
   const finite = (value, name, low = 0, high = 100000000) => {
     if (!Number.isFinite(value) || value < low || value > high)
@@ -176,7 +178,7 @@
     const MP = Math.trunc(f32(spiritMP + s.extraMP + passiveMP));
     const snowShieldPct = passives.snowShieldPct || 0;
     const effectiveHP = snowShieldPct > 0
-      ? Math.trunc(Math.min(HP / (1 - snowShieldPct / 100), HP + MP))
+      ? Math.trunc(Math.min(HP / (1 - snowShieldPct / 100), HP + MP / SHIELD_MP_PER_DAMAGE))
       : HP;
     const balances = Damage.balances({maxLevel: s.maxLevelReached, str: STR, int: INT});
     return {
